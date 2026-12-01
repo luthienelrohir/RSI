@@ -1,0 +1,18 @@
+[
+  { "id": "GOLD",      "name": "GOLD",      "sym": "XAU/USD", "p": "td" },
+  { "id": "SILVER",    "name": "SILVER",    "sym": "XAG/USD", "p": "td" },
+  { "id": "US500Cash", "name": "US500Cash", "sym": "SPY",     "p": "td", "proxy": true },
+  { "id": "US30Cash",  "name": "US30Cash",  "sym": "DIA",     "p": "td", "proxy": true },
+  { "id": "GER40Cash", "name": "GER40Cash", "sym": "EWG",     "p": "td", "proxy": true },
+  { "id": "OILCash",   "name": "OILCash",   "sym": "USO",     "p": "td", "proxy": true },
+  { "id": "EURUSD",    "name": "EURUSD",    "sym": "EUR/USD", "p": "td" },
+  { "id": "GBPUSD",    "name": "GBPUSD",    "sym": "GBP/USD", "p": "td" },
+  { "id": "USDJPY",    "name": "USDJPY",    "sym": "USD/JPY", "p": "td" },
+  { "id": "GBPJPY",    "name": "GBPJPY",    "sym": "GBP/JPY", "p": "td" },
+  { "id": "USDCAD",    "name": "USDCAD",    "sym": "USD/CAD", "p": "td" },
+  { "id": "EURJPY",    "name": "EURJPY",    "sym": "EUR/JPY", "p": "td" },
+  { "id": "AUDUSD",    "name": "AUDUSD",    "sym": "AUD/USD", "p": "td" },
+  { "id": "BTCUSD",    "name": "BTCUSD",    "sym": "BTCUSDT", "p": "bn" },
+  { "id": "ZECUSD",    "name": "ZECUSD",    "sym": "ZECUSDT", "p": "bn" },
+  { "id": "ETHUSD",    "name": "ETHUSD",    "sym": "ETHUSDT", "p": "bn" }
+]

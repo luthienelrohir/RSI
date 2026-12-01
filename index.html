@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RSI Radar">
+<title>RSI Radar</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --plane:#0b0b0b; --surface:#191919; --surface-2:#202020; --line:#303030;
+    --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#6e6e6e;
+    --ob-hard:#dc3c3d; --ob-near:#eb6263; --os-hard:#338ced; --os-near:#6aabf1;
+    --mid:#4a4a4a; --good:#0aac23; --warn:#fbb315;
+    --radius:14px;
+    --mono: ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --plane:#f9f9f9; --surface:#ffffff; --surface-2:#f4f4f4; --line:#e7e7e7;
+    --ink:#191919; --ink-2:#666666; --ink-3:#8c8c8c;
+    --ob-hard:#dc3c3d; --ob-near:#f3908f; --os-hard:#2370cd; --os-near:#84b9f3;
+    --mid:#bdbdbd;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--plane);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 12px 56px}
+
+  header.top{position:sticky;top:0;z-index:30;background:var(--plane);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+    max-width:1040px;margin:0 auto}
+  .brand{flex:1;min-width:0}
+  .brand h1{font-size:16px;margin:0;font-weight:650;letter-spacing:-.01em}
+  .brand .sub{font-size:11.5px;color:var(--ink-2);font-family:var(--mono);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iconbtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:16px}
+  .iconbtn:active{transform:scale(.96)}
+
+  .alarms{margin:14px 0 2px}
+  .alarms h2,.listhead h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);
+    margin:0 0 8px;font-weight:600}
+  .acard{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
+    border-left:3px solid var(--ob-hard);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .acard.os{border-left-color:var(--os-hard)}
+  .acard .nm{font-weight:650;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acard .tag{font-family:var(--mono);font-size:11px;color:var(--ink-2);white-space:nowrap}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:999px;
+    background:var(--ob-hard);color:#fff;white-space:nowrap}
+  .pill.os{background:var(--os-hard)}
+
+  .listhead{display:flex;align-items:center;gap:8px;margin:20px 0 8px}
+  .listhead h2{flex:1;margin:0}
+  .seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--ink-2);font-size:11.5px;font-weight:600;
+    padding:5px 9px;border-radius:8px;cursor:pointer;font-family:var(--sans)}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+
+  table.grid{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;table-layout:fixed}
+  table.grid th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600;
+    text-align:center;padding:9px 4px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  table.grid th:first-child{text-align:left;padding-left:12px}
+  table.grid td{padding:0;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.grid tr:last-child td{border-bottom:0}
+  tr.row{cursor:pointer}
+  tr.row:hover td{background:var(--surface-2)}
+  td.nm{padding:9px 6px 9px 12px;overflow:hidden}
+  .nmwrap .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nmwrap .s{font-size:10.5px;color:var(--ink-3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td.cell{text-align:center;padding:7px 3px;width:58px}
+  th.cell{width:58px}
+  th.st,td.st{width:26px}
+  .val{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:1.1;
+    font-variant-numeric:tabular-nums}
+  .val .g{font-size:9px;vertical-align:1px;color:var(--ink-2)}
+  .val.dim{color:var(--ink-3);font-weight:500}
+  .meter{height:4px;border-radius:4px;background:var(--line);margin:4px auto 0;width:42px;position:relative;overflow:hidden}
+  .meter>i{position:absolute;top:0;bottom:0;border-radius:4px}
+  .meter>u{position:absolute;top:-1px;bottom:-1px;width:1px;background:var(--ink-3);opacity:.55}
+  td.st{text-align:right;padding-right:10px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+
+  tr.det td{background:var(--surface-2)}
+  .detin{padding:12px 12px 14px;border-top:1px dashed var(--line)}
+  .drow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .drow .lbl{font-family:var(--mono);font-size:11px;color:var(--ink-2);width:30px;flex:0 0 auto}
+  .dbar{flex:1;height:8px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}
+  .dbar>i{position:absolute;top:0;bottom:0;border-radius:8px}
+  .dbar>u{position:absolute;top:0;bottom:0;width:1px;background:var(--ink-3);opacity:.6}
+  .drow .num{font-family:var(--mono);font-size:12.5px;width:44px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .dmeta{font-size:11.5px;color:var(--ink-3);font-family:var(--mono);margin-top:8px;word-break:break-word}
+  .dmeta .err{color:var(--ob-hard)}
+
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 2px 0;font-size:11px;color:var(--ink-2)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:14px;height:6px;border-radius:3px;display:inline-block}
+  .tagx{font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:5px;background:var(--surface-2);
+    color:var(--ink-2);border:1px solid var(--line);margin-left:5px}
+
+  .sheet{position:fixed;inset:0;z-index:60;display:none}
+  .sheet.open{display:block}
+  .sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--plane);
+    border-top-left-radius:18px;border-top-right-radius:18px;border-top:1px solid var(--line);
+    padding:6px 14px calc(26px + env(safe-area-inset-bottom))}
+  @media(min-width:760px){.sheet .panel{left:50%;transform:translateX(-50%);width:620px;border-radius:18px;bottom:4vh;border:1px solid var(--line)}}
+  .grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:8px auto 12px}
+  .sheet h3{font-size:15px;margin:18px 0 8px}
+  .sheet h3:first-of-type{margin-top:4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .fld label{font-size:12px;color:var(--ink-2);font-weight:600}
+  .hint{font-size:11.5px;color:var(--ink-3);line-height:1.45}
+  input[type=number],select{appearance:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:9px 11px;font-size:14px;font-family:var(--mono);width:100%}
+  .sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .sw-row:last-child{border-bottom:0}
+  .sw-row .tx{font-size:13.5px}
+  .sw-row .tx small{display:block;color:var(--ink-3);font-size:11.5px}
+  .toggle{position:relative;width:46px;height:27px;flex:0 0 auto}
+  .toggle input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .toggle i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.18s}
+  .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.18s}
+  .toggle input:checked + i{background:var(--good)}
+  .toggle input:checked + i::after{transform:translateX(19px)}
+  .log{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);max-height:220px;overflow:auto;
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .log div{padding:3px 0;border-bottom:1px solid var(--line)}
+  .log div:last-child{border-bottom:0}
+  button.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:9px;cursor:pointer;font-family:var(--sans)}
+  button.btn.solid{background:var(--ink);color:var(--plane);border-color:var(--ink)}
+  .foot{margin-top:22px;font-size:11.5px;color:var(--ink-3);line-height:1.6;text-align:center}
+  .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:28px 10px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
+    background:var(--ink);color:var(--plane);font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;
+    z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="iconbtn" id="btnTheme" title="Tema">◐</button>
+  <div class="brand">
+    <h1>RSI Radar</h1>
+    <div class="sub" id="status">Yükleniyor…</div>
+  </div>
+  <button class="iconbtn" id="btnRefresh" title="Yenile">↻</button>
+  <button class="iconbtn" id="btnSettings" title="Ayarlar">⚙</button>
+</header>
+
+<div class="wrap">
+  <section class="alarms" id="alarmBox" style="display:none">
+    <h2>Aktif alarmlar</h2>
+    <div id="alarmList"></div>
+  </section>
+
+  <div class="listhead">
+    <h2>Enstrümanlar</h2>
+    <div class="seg" id="segFilter">
+      <button data-f="all" aria-pressed="true">Tümü</button>
+      <button data-f="alarm" aria-pressed="false">Alarm</button>
+      <button data-f="extreme" aria-pressed="false">Uç</button>
+    </div>
+  </div>
+
+  <table class="grid">
+    <thead><tr>
+      <th>Enstrüman</th>
+      <th class="cell">1S</th><th class="cell">1G</th><th class="cell">1H</th><th class="cell">1A</th>
+      <th class="st"></th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--os-hard)"></i> ▼ Aşırı satım</span>
+    <span><i class="sw" style="background:var(--os-near)"></i> Satıma yakın</span>
+    <span><i class="sw" style="background:var(--mid)"></i> Nötr</span>
+    <span><i class="sw" style="background:var(--ob-near)"></i> Alıma yakın</span>
+    <span><i class="sw" style="background:var(--ob-hard)"></i> ▲ Aşırı alım</span>
+  </div>
+
+  <div class="foot">
+    RSI(<span id="fPeriod">14</span>) · Wilder · 1S saatlik, 1G günlük, 1H haftalık, 1A aylık<br>
+    Veriler sunucu tarafında saat başı taranır. Yatırım tavsiyesi değildir.
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+
+    <h3>Alarm eşikleri</h3>
+    <div class="two">
+      <div class="fld"><label for="obNear">Alıma yakın ≥</label><input type="number" id="obNear" min="50" max="100"></div>
+      <div class="fld"><label for="obHard">Aşırı alım ≥</label><input type="number" id="obHard" min="50" max="100"></div>
+      <div class="fld"><label for="osNear">Satıma yakın ≤</label><input type="number" id="osNear" min="0" max="50"></div>
+      <div class="fld"><label for="osHard">Aşırı satım ≤</label><input type="number" id="osHard" min="0" max="50"></div>
+    </div>
+    <div class="fld">
+      <label for="confl">Alarm için kaç zaman dilimi uyuşmalı?</label>
+      <select id="confl">
+        <option value="4">4 / 4 — dördü de aynı uçta</option>
+        <option value="3">3 / 4 — en az üçü</option>
+        <option value="2">2 / 4 — en az ikisi</option>
+      </select>
+      <div class="hint">Buradaki değişiklik yalnızca bu ekranı etkiler. Telegram bildirimlerinin eşiği
+      deponun <b>scan.yml</b> dosyasındadır.</div>
+    </div>
+
+    <h3>Bildirim</h3>
+    <div class="sw-row">
+      <div class="tx">Tarayıcı bildirimi<small>Sayfa açıkken yeni alarmda uyarır</small></div>
+      <label class="toggle"><input type="checkbox" id="notif"><i></i></label>
+    </div>
+    <div class="sw-row">
+      <div class="tx">Sesli uyarı<small>Yeni alarmda kısa bip</small></div>
+      <label class="toggle"><input type="checkbox" id="sound"><i></i></label>
+    </div>
+    <div class="hint" style="margin-top:12px">
+      Telefon kapalıyken de haber almak için depoya <b>TELEGRAM_BOT_TOKEN</b> ve
+      <b>TELEGRAM_CHAT_ID</b> secret'larını ekle; tarama her alarmda Telegram'dan mesaj atar.
+    </div>
+
+    <h3>Alarm geçmişi</h3>
+    <div class="log" id="log"><div>— kayıt yok —</div></div>
+
+    <div style="display:flex;gap:8px;margin-top:18px">
+      <button class="btn solid" data-close style="flex:1">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var LS={get:function(k,d){try{var v=localStorage.getItem("rsi."+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+        set:function(k,v){try{localStorage.setItem("rsi."+k,JSON.stringify(v));}catch(e){}}};
+var CFG={obNear:LS.get("obNear",65),obHard:LS.get("obHard",70),osNear:LS.get("osNear",35),osHard:LS.get("osHard",30),
+         confl:LS.get("confl",4),notif:LS.get("notif",false),sound:LS.get("sound",false),
+         theme:LS.get("theme","dark"),filter:"all"};
+var DATA={items:[],log:[]}, PREV=LS.get("prev",{}), openRow=null;
+var TF=[["h1","1S"],["d1","1G"],["w1","1H"],["mn","1A"]];
+
+function $(s){return document.querySelector(s);}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function fmt(v){return v==null?"—":Number(v).toFixed(1);}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);
+  t._t=setTimeout(function(){t.classList.remove("show");},2800);}
+
+function band(v){if(v==null)return "na";
+  if(v>=CFG.obHard)return "ob2"; if(v>=CFG.obNear)return "ob1";
+  if(v<=CFG.osHard)return "os2"; if(v<=CFG.osNear)return "os1"; return "mid";}
+function col(b){return b==="ob2"?"var(--ob-hard)":b==="ob1"?"var(--ob-near)":
+  b==="os2"?"var(--os-hard)":b==="os1"?"var(--os-near)":"var(--mid)";}
+function alarmOf(it){
+  if(it.err) return null;
+  var vs=TF.map(function(p){return it[p[0]];}).filter(function(v){return v!=null;});
+  if(vs.length<CFG.confl) return null;
+  var up=0,dn=0;
+  vs.forEach(function(v){ if(v>=CFG.obNear)up++; else if(v<=CFG.osNear)dn++; });
+  if(up>=CFG.confl) return "ob";
+  if(dn>=CFG.confl) return "os";
+  return null;
+}
+function extreme(it){return TF.some(function(p){var b=band(it[p[0]]);return b==="ob2"||b==="os2";});}
+
+function render(){
+  var tb=$("#tbody"); tb.innerHTML="";
+  var list=DATA.items.slice().sort(function(a,b){
+    var aa=!!alarmOf(a),ba=!!alarmOf(b); if(aa!==ba)return aa?-1:1;
+    var ax=extreme(a),bx=extreme(b); if(ax!==bx)return ax?-1:1;
+    return 0;
+  });
+  var shown=list.filter(function(i){
+    if(CFG.filter==="alarm")return !!alarmOf(i);
+    if(CFG.filter==="extreme")return extreme(i);
+    return true;
+  });
+  if(!shown.length){
+    var tr=el("tr"),td=el("td");td.colSpan=6;
+    td.appendChild(el("div","empty",DATA.items.length?"Bu filtrede sonuç yok.":"Veri bekleniyor — ilk tarama henüz çalışmamış olabilir."));
+    tr.appendChild(td);tb.appendChild(tr);renderAlarms();return;
+  }
+  shown.forEach(function(it){
+    var al=alarmOf(it);
+    var tr=el("tr","row");tr.dataset.id=it.id;
+    var tdn=el("td","nm"),w=el("div","nmwrap"),t=el("div","t");
+    t.textContent=it.name;
+    if(it.proxy){var g=el("span","tagx","ETF");t.appendChild(g);}
+    w.appendChild(t);
+    w.appendChild(el("div","s",it.err?"hata: "+it.err:it.sym));
+    tdn.appendChild(w);tr.appendChild(tdn);
+
+    TF.forEach(function(p){
+      var v=it[p[0]],b=band(v),td=el("td","cell");
+      var val=el("div","val"+(v==null?" dim":""));
+      val.textContent=fmt(v);
+      if(b==="ob2"||b==="ob1")val.appendChild(el("span","g","▲"));
+      if(b==="os2"||b==="os1")val.appendChild(el("span","g","▼"));
+      td.appendChild(val);
+      var m=el("div","meter");
+      if(v!=null){
+        var f=el("i"),lo=Math.min(50,v),hi=Math.max(50,v);
+        f.style.left=lo+"%";f.style.width=Math.max(2,hi-lo)+"%";f.style.background=col(b);
+        m.appendChild(f);var u=el("u");u.style.left="50%";m.appendChild(u);
+      }
+      td.appendChild(m);td.title=it.name+" "+p[1]+": "+fmt(v);
+      tr.appendChild(td);
+    });
+    var tds=el("td","st");
+    if(al){var d=el("span","dot");d.style.background=al==="ob"?"var(--ob-hard)":"var(--os-hard)";tds.appendChild(d);}
+    else if(it.err){var e2=el("span","dot");e2.style.background="var(--warn)";tds.appendChild(e2);}
+    tr.appendChild(tds);
+    tb.appendChild(tr);
+    if(openRow===it.id)tb.appendChild(detail(it));
+  });
+  renderAlarms();
+}
+function detail(it){
+  var tr=el("tr","det"),td=el("td");td.colSpan=6;
+  var box=el("div","detin");
+  TF.forEach(function(p){
+    var v=it[p[0]],b=band(v),row=el("div","drow");
+    row.appendChild(el("div","lbl",p[1]));
+    var bar=el("div","dbar");
+    if(v!=null){
+      var f=el("i"),lo=Math.min(50,v),hi=Math.max(50,v);
+      f.style.left=lo+"%";f.style.width=Math.max(1.5,hi-lo)+"%";f.style.background=col(b);
+      bar.appendChild(f);
+      [CFG.osHard,CFG.osNear,50,CFG.obNear,CFG.obHard].forEach(function(x){
+        var u=el("u");u.style.left=x+"%";bar.appendChild(u);});
+    }
+    row.appendChild(bar);
+    row.appendChild(el("div","num",fmt(v)));
+    box.appendChild(row);
+  });
+  var meta=el("div","dmeta");
+  if(it.err)meta.appendChild(el("span","err","⚠ "+it.err));
+  else meta.textContent=it.sym+" · "+(it.p==="bn"?"Binance":"Twelve Data")+(it.last!=null?" · son kapanış "+it.last:"");
+  box.appendChild(meta);
+  td.appendChild(box);tr.appendChild(td);return tr;
+}
+function renderAlarms(){
+  var box=$("#alarmBox"),list=$("#alarmList");list.innerHTML="";
+  var any=DATA.items.filter(function(i){return alarmOf(i);});
+  if(!any.length){box.style.display="none";return;}
+  box.style.display="block";
+  any.forEach(function(it){
+    var dir=alarmOf(it),c=el("div","acard"+(dir==="os"?" os":""));
+    c.appendChild(el("div","nm",it.name));
+    c.appendChild(el("div","tag",TF.map(function(p){return p[1]+" "+fmt(it[p[0]]);}).join("  ")));
+    c.appendChild(el("div","pill"+(dir==="os"?" os":""),dir==="ob"?"AŞIRI ALIM":"AŞIRI SATIM"));
+    c.onclick=function(){openRow=openRow===it.id?null:it.id;render();};
+    list.appendChild(c);
+  });
+}
+function renderLog(){
+  var L=$("#log");L.innerHTML="";
+  var g=(DATA.log||[]);
+  if(!g.length){L.appendChild(el("div",null,"— kayıt yok —"));return;}
+  g.slice(0,50).forEach(function(r){
+    var d=new Date(r.t);
+    L.appendChild(el("div",null,d.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})
+      +"  "+r.name+"  "+(r.dir==="asiri_alim"?"▲ aşırı alım":"▼ aşırı satım")+"  ·  "+r.vals));
+  });
+}
+function beep(){
+  if(!CFG.sound)return;
+  try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    var a=new C(),o=a.createOscillator(),g=a.createGain();
+    o.type="sine";o.frequency.value=880;o.connect(g);g.connect(a.destination);
+    g.gain.setValueAtTime(.0001,a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.18,a.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.42);
+    o.start();o.stop(a.currentTime+.45);}catch(e){}
+}
+function checkNew(){
+  var fired=[];
+  DATA.items.forEach(function(it){
+    var now=alarmOf(it),was=PREV[it.id]||null;
+    if(now&&now!==was)fired.push({name:it.name,dir:now});
+    PREV[it.id]=now;
+  });
+  LS.set("prev",PREV);
+  if(fired.length){
+    beep();
+    var txt=fired.map(function(f){return f.name+" "+(f.dir==="ob"?"aşırı alım":"aşırı satım");}).join(", ");
+    toast("🔔 "+txt);
+    if(CFG.notif&&"Notification" in window&&Notification.permission==="granted"){
+      try{new Notification(fired.length===1?fired[0].name+" — "+(fired[0].dir==="ob"?"AŞIRI ALIM":"AŞIRI SATIM")
+        :fired.length+" enstrümanda RSI alarmı",{body:txt,tag:"rsi-"+Date.now()});}catch(e){}
+    }
+  }
+}
+async function load(){
+  $("#btnRefresh").disabled=true;
+  try{
+    var r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    DATA=await r.json();
+    if(DATA.rule&&DATA.rule.period)$("#fPeriod").textContent=DATA.rule.period;
+    var d=new Date(DATA.updated);
+    var age=Math.round((Date.now()-d.getTime())/60000);
+    $("#status").textContent=DATA.items.length+" enstrüman · son tarama "
+      +d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})
+      +(age>90?" ("+Math.round(age/60)+" sa önce)":"");
+    render();renderLog();checkNew();
+  }catch(e){
+    $("#status").textContent="veri okunamadı: "+e.message;
+    render();
+  }
+  $("#btnRefresh").disabled=false;
+}
+function bindNum(sel,k){var e=$(sel);e.value=CFG[k];
+  e.onchange=function(){var v=parseFloat(e.value);if(!isFinite(v))return;CFG[k]=v;LS.set(k,v);render();};}
+
+document.documentElement.setAttribute("data-theme",CFG.theme);
+$("#btnTheme").onclick=function(){CFG.theme=CFG.theme==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",CFG.theme);LS.set("theme",CFG.theme);};
+$("#btnRefresh").onclick=load;
+$("#btnSettings").onclick=function(){renderLog();$("#sheet").classList.add("open");};
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
+  b.onclick=function(){$("#sheet").classList.remove("open");};});
+$("#segFilter").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;CFG.filter=b.dataset.f;
+  Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b));});
+  render();};
+$("#tbody").onclick=function(e){
+  var tr=e.target.closest("tr.row");if(!tr)return;
+  openRow=openRow===tr.dataset.id?null:tr.dataset.id;render();};
+bindNum("#obNear","obNear");bindNum("#obHard","obHard");bindNum("#osNear","osNear");bindNum("#osHard","osHard");
+var cs=$("#confl");cs.value=CFG.confl;cs.onchange=function(){CFG.confl=parseInt(cs.value,10);LS.set("confl",CFG.confl);render();};
+var sd=$("#sound");sd.checked=CFG.sound;sd.onchange=function(){CFG.sound=sd.checked;LS.set("sound",CFG.sound);};
+var nt=$("#notif");nt.checked=CFG.notif;
+nt.onchange=function(){
+  if(nt.checked&&"Notification" in window){
+    Notification.requestPermission().then(function(p){
+      if(p!=="granted"){nt.checked=false;CFG.notif=false;LS.set("notif",false);toast("Bildirim izni verilmedi");}
+      else{CFG.notif=true;LS.set("notif",true);toast("Bildirimler açık");}});
+  }else{CFG.notif=nt.checked;LS.set("notif",CFG.notif);}
+};
+load();
+setInterval(load,5*60*1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
+})();
+</script>
+</body>
+</html>
