@@ -1,0 +1,279 @@
+{
+ "updated": "2026-12-01T18:52:03.862Z",
+ "rule": {
+  "period": 14,
+  "obNear": 65,
+  "obHard": 70,
+  "osNear": 35,
+  "osHard": 30,
+  "confl": 4
+ },
+ "items": [
+  {
+   "id": "GOLD",
+   "name": "GOLD",
+   "sym": "XAU/USD",
+   "p": "td",
+   "proxy": false,
+   "h1": 40.9,
+   "d1": 37.3,
+   "w1": 34.6,
+   "mn": 47.9,
+   "last": 3609.38214,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "SILVER",
+   "name": "SILVER",
+   "sym": "XAG/USD",
+   "p": "td",
+   "proxy": false,
+   "err": "This symbol is available starting with the Grow or Venture plan. Consider upgrading now at https://twelvedata.com/pricing",
+   "alarm": null
+  },
+  {
+   "id": "US500Cash",
+   "name": "US500Cash",
+   "sym": "SPY",
+   "p": "td",
+   "proxy": true,
+   "h1": 67.3,
+   "d1": 49.4,
+   "w1": 49.1,
+   "mn": 65.6,
+   "last": 738.63,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "US30Cash",
+   "name": "US30Cash",
+   "sym": "DIA",
+   "p": "td",
+   "proxy": true,
+   "h1": 65.5,
+   "d1": 49.5,
+   "w1": 49,
+   "mn": 62.2,
+   "last": 509.74,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "GER40Cash",
+   "name": "GER40Cash",
+   "sym": "EWG",
+   "p": "td",
+   "proxy": true,
+   "h1": 57.6,
+   "d1": 43.4,
+   "w1": 44.5,
+   "mn": 52.3,
+   "last": 40.445,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "OILCash",
+   "name": "OILCash",
+   "sym": "USO",
+   "p": "td",
+   "proxy": true,
+   "h1": 64.9,
+   "d1": 48.8,
+   "w1": 52.6,
+   "mn": 61.5,
+   "last": 143.38,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "EURUSD",
+   "name": "EURUSD",
+   "sym": "EUR/USD",
+   "p": "td",
+   "proxy": false,
+   "h1": 33.6,
+   "d1": 28,
+   "w1": 23.7,
+   "mn": 40.2,
+   "last": 1.08658,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "GBPUSD",
+   "name": "GBPUSD",
+   "sym": "GBP/USD",
+   "p": "td",
+   "proxy": false,
+   "h1": 34.5,
+   "d1": 30.6,
+   "w1": 34.8,
+   "mn": 46.2,
+   "last": 1.3023,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "USDJPY",
+   "name": "USDJPY",
+   "sym": "USD/JPY",
+   "p": "td",
+   "proxy": false,
+   "h1": 85.2,
+   "d1": 70.2,
+   "w1": 57.4,
+   "mn": 59.5,
+   "last": 160.78312,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "GBPJPY",
+   "name": "GBPJPY",
+   "sym": "GBP/JPY",
+   "p": "td",
+   "proxy": false,
+   "h1": 69.2,
+   "d1": 48.9,
+   "w1": 45.7,
+   "mn": 57.1,
+   "last": 209.35213,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "USDCAD",
+   "name": "USDCAD",
+   "sym": "USD/CAD",
+   "p": "td",
+   "proxy": false,
+   "h1": 56.9,
+   "d1": 55.9,
+   "w1": 59.2,
+   "mn": 57.1,
+   "last": 1.4275,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "EURJPY",
+   "name": "EURJPY",
+   "sym": "EUR/JPY",
+   "p": "td",
+   "proxy": false,
+   "h1": 67.5,
+   "d1": 46,
+   "w1": 34.4,
+   "mn": 50.7,
+   "last": 174.68849,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "AUDUSD",
+   "name": "AUDUSD",
+   "sym": "AUD/USD",
+   "p": "td",
+   "proxy": false,
+   "h1": 47,
+   "d1": 31.4,
+   "w1": 30.6,
+   "mn": 45.9,
+   "last": 0.66329,
+   "bars": {
+    "h1": 500,
+    "d1": 1500
+   },
+   "alarm": null
+  },
+  {
+   "id": "BTCUSD",
+   "name": "BTCUSD",
+   "sym": "BTCUSDT",
+   "p": "bn",
+   "proxy": false,
+   "h1": 57.6,
+   "d1": 34.3,
+   "w1": 35.8,
+   "mn": 42.7,
+   "last": 60896.12,
+   "bars": {
+    "h1": 500,
+    "d1": 1000
+   },
+   "alarm": null
+  },
+  {
+   "id": "ZECUSD",
+   "name": "ZECUSD",
+   "sym": "ZECUSDT",
+   "p": "bn",
+   "proxy": false,
+   "h1": 70.1,
+   "d1": 48.3,
+   "w1": 49.8,
+   "mn": 60.7,
+   "last": 878.53,
+   "bars": {
+    "h1": 500,
+    "d1": 1000
+   },
+   "alarm": null
+  },
+  {
+   "id": "ETHUSD",
+   "name": "ETHUSD",
+   "sym": "ETHUSDT",
+   "p": "bn",
+   "proxy": false,
+   "h1": 53.3,
+   "d1": 33.5,
+   "w1": 34.9,
+   "mn": 40.5,
+   "last": 1692.89,
+   "bars": {
+    "h1": 500,
+    "d1": 1000
+   },
+   "alarm": null
+  }
+ ],
+ "alarms": [],
+ "log": []
+}
