@@ -1,6 +1,6 @@
 [
   { "id": "GOLD",      "name": "GOLD",      "sym": "XAU/USD", "p": "td" },
-  { "id": "SILVER",    "name": "SILVER",    "sym": "XAG/USD", "p": "td" },
+  { "id": "SILVER",    "name": "SILVER",    "sym": "SLV",     "p": "td", "proxy": true },
   { "id": "US500Cash", "name": "US500Cash", "sym": "SPY",     "p": "td", "proxy": true },
   { "id": "US30Cash",  "name": "US30Cash",  "sym": "DIA",     "p": "td", "proxy": true },
   { "id": "GER40Cash", "name": "GER40Cash", "sym": "EWG",     "p": "td", "proxy": true },
