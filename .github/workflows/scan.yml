@@ -34,7 +34,7 @@ jobs:
           OB_HARD:     "70"
           OS_NEAR:     "35"
           OS_HARD:     "30"
-          CONFLUENCE:  "5"
+          CONFLUENCE:  "2"
         run: node scripts/scan.mjs
       - name: Sonucu kaydet
         run: |
