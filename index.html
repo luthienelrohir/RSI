@@ -73,14 +73,14 @@
   td.nm{padding:9px 6px 9px 12px;overflow:hidden}
   .nmwrap .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nmwrap .s{font-size:10.5px;color:var(--ink-3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  td.cell{text-align:center;padding:7px 3px;width:58px}
-  th.cell{width:58px}
+  td.cell{text-align:center;padding:7px 2px;width:50px}
+  th.cell{width:50px}
   th.st,td.st{width:26px}
-  .val{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:1.1;
+  .val{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:1.1;
     font-variant-numeric:tabular-nums}
   .val .g{font-size:9px;vertical-align:1px;color:var(--ink-2)}
   .val.dim{color:var(--ink-3);font-weight:500}
-  .meter{height:4px;border-radius:4px;background:var(--line);margin:4px auto 0;width:42px;position:relative;overflow:hidden}
+  .meter{height:4px;border-radius:4px;background:var(--line);margin:4px auto 0;width:36px;position:relative;overflow:hidden}
   .meter>i{position:absolute;top:0;bottom:0;border-radius:4px}
   .meter>u{position:absolute;top:-1px;bottom:-1px;width:1px;background:var(--ink-3);opacity:.55}
   td.st{text-align:right;padding-right:10px}
@@ -174,7 +174,7 @@
   <table class="grid">
     <thead><tr>
       <th>Enstrüman</th>
-      <th class="cell">1S</th><th class="cell">1G</th><th class="cell">1H</th><th class="cell">1A</th>
+      <th class="cell">1S</th><th class="cell">4S</th><th class="cell">1G</th><th class="cell">1H</th><th class="cell">1A</th>
       <th class="st"></th>
     </tr></thead>
     <tbody id="tbody"></tbody>
@@ -189,7 +189,7 @@
   </div>
 
   <div class="foot">
-    RSI(<span id="fPeriod">14</span>) · Wilder · 1S saatlik, 1G günlük, 1H haftalık, 1A aylık<br>
+    RSI(<span id="fPeriod">14</span>) · Wilder · 1S saatlik, 4S 4 saatlik, 1G günlük, 1H haftalık, 1A aylık<br>
     Veriler sunucu tarafında saat başı taranır. Yatırım tavsiyesi değildir.
   </div>
 </div>
@@ -209,9 +209,10 @@
     <div class="fld">
       <label for="confl">Alarm için kaç zaman dilimi uyuşmalı?</label>
       <select id="confl">
-        <option value="4">4 / 4 — dördü de aynı uçta</option>
-        <option value="3">3 / 4 — en az üçü</option>
-        <option value="2">2 / 4 — en az ikisi</option>
+        <option value="5">5 / 5 — beşi de aynı uçta</option>
+        <option value="4">4 / 5 — en az dördü</option>
+        <option value="3">3 / 5 — en az üçü</option>
+        <option value="2">2 / 5 — en az ikisi</option>
       </select>
       <div class="hint">Buradaki değişiklik yalnızca bu ekranı etkiler. Telegram bildirimlerinin eşiği
       deponun <b>scan.yml</b> dosyasındadır.</div>
@@ -248,10 +249,10 @@
 var LS={get:function(k,d){try{var v=localStorage.getItem("rsi."+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
         set:function(k,v){try{localStorage.setItem("rsi."+k,JSON.stringify(v));}catch(e){}}};
 var CFG={obNear:LS.get("obNear",65),obHard:LS.get("obHard",70),osNear:LS.get("osNear",35),osHard:LS.get("osHard",30),
-         confl:LS.get("confl",4),notif:LS.get("notif",false),sound:LS.get("sound",false),
+         confl:LS.get("confl",5),notif:LS.get("notif",false),sound:LS.get("sound",false),
          theme:LS.get("theme","dark"),filter:"all"};
 var DATA={items:[],log:[]}, PREV=LS.get("prev",{}), openRow=null;
-var TF=[["h1","1S"],["d1","1G"],["w1","1H"],["mn","1A"]];
+var TF=[["h1","1S"],["h4","4S"],["d1","1G"],["w1","1H"],["mn","1A"]];
 
 function $(s){return document.querySelector(s);}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -289,7 +290,7 @@ function render(){
     return true;
   });
   if(!shown.length){
-    var tr=el("tr"),td=el("td");td.colSpan=6;
+    var tr=el("tr"),td=el("td");td.colSpan=7;
     td.appendChild(el("div","empty",DATA.items.length?"Bu filtrede sonuç yok.":"Veri bekleniyor — ilk tarama henüz çalışmamış olabilir."));
     tr.appendChild(td);tb.appendChild(tr);renderAlarms();return;
   }
@@ -329,7 +330,7 @@ function render(){
   renderAlarms();
 }
 function detail(it){
-  var tr=el("tr","det"),td=el("td");td.colSpan=6;
+  var tr=el("tr","det"),td=el("td");td.colSpan=7;
   var box=el("div","detin");
   TF.forEach(function(p){
     var v=it[p[0]],b=band(v),row=el("div","drow");

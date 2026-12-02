@@ -11,7 +11,7 @@ const RULE = {
   obHard: num(process.env.OB_HARD, 70),
   osNear: num(process.env.OS_NEAR, 35),
   osHard: num(process.env.OS_HARD, 30),
-  confl:  num(process.env.CONFLUENCE, 4)
+  confl:  num(process.env.CONFLUENCE, 5)
 };
 function num(v, d) { const n = parseFloat(v); return Number.isFinite(n) ? n : d; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -36,6 +36,15 @@ function weekKey(d) {
   return t.getUTCFullYear() + "-" + Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
 }
 const monthKey = d => d.getUTCFullYear() + "-" + d.getUTCMonth();
+/* saatlik barlardan 4 saatlik kapanışlar (UTC 00/04/08/12/16/20) */
+function rollup4h(bars) {
+  const out = []; let key = null;
+  for (const b of bars) {
+    const k = Math.floor(b.t.getTime() / 144e5);
+    if (k !== key) { out.push(b.c); key = k; } else out[out.length - 1] = b.c;
+  }
+  return out;
+}
 function rollup(bars, mode) {
   const kf = mode === "W" ? weekKey : monthKey;
   const out = []; let key = null;
@@ -95,6 +104,7 @@ async function scanOne(it) {
   const r1 = v => (v == null ? null : Math.round(v * 10) / 10);
   return {
     h1: r1(rsi(cH, p)),
+    h4: r1(rsi(rollup4h(h1), p)),
     d1: r1(rsi(cD, p)),
     w1: r1(rsi(rollup(d1, "W"), p)),
     mn: r1(rsi(rollup(d1, "M"), p)),
@@ -103,7 +113,7 @@ async function scanOne(it) {
   };
 }
 function alarmOf(x) {
-  const vs = [x.h1, x.d1, x.w1, x.mn].filter(v => v != null);
+  const vs = [x.h1, x.h4, x.d1, x.w1, x.mn].filter(v => v != null);
   if (vs.length < RULE.confl) return null;
   const up = vs.filter(v => v >= RULE.obNear).length;
   const dn = vs.filter(v => v <= RULE.osNear).length;
@@ -137,13 +147,13 @@ const main = async () => {
     row.alarm = row.err ? null : alarmOf(row);
     if (row.alarm && row.alarm !== prevAlarm[it.id]) fired.push(row);
     items.push(row);
-    console.log(`${it.name.padEnd(11)} 1S ${fmt(row.h1)}  1G ${fmt(row.d1)}  1H ${fmt(row.w1)}  1A ${fmt(row.mn)}  ${row.alarm || ""}${row.err ? "HATA: " + row.err : ""}`);
+    console.log(`${it.name.padEnd(11)} 1S ${fmt(row.h1)}  4S ${fmt(row.h4)}  1G ${fmt(row.d1)}  1H ${fmt(row.w1)}  1A ${fmt(row.mn)}  ${row.alarm || ""}${row.err ? "HATA: " + row.err : ""}`);
   }
 
   const log = (prev.log || []).slice(0, 120);
   for (const f of fired) {
     log.unshift({ t: new Date().toISOString(), name: f.name, dir: f.alarm,
-                  vals: `1S ${fmt(f.h1)} · 1G ${fmt(f.d1)} · 1H ${fmt(f.w1)} · 1A ${fmt(f.mn)}` });
+                  vals: `1S ${fmt(f.h1)} · 4S ${fmt(f.h4)} · 1G ${fmt(f.d1)} · 1H ${fmt(f.w1)} · 1A ${fmt(f.mn)}` });
   }
 
   await fs.writeFile("data.json", JSON.stringify({
@@ -155,8 +165,8 @@ const main = async () => {
   if (fired.length) {
     const body = fired.map(f =>
       `${f.alarm === "asiri_alim" ? "🔴" : "🔵"} <b>${f.name}</b> — ${f.alarm === "asiri_alim" ? "AŞIRI ALIM" : "AŞIRI SATIM"}\n`
-      + `   1S ${fmt(f.h1)} · 1G ${fmt(f.d1)} · 1H ${fmt(f.w1)} · 1A ${fmt(f.mn)}`).join("\n\n");
-    await telegram(`<b>RSI Radar</b> — ${RULE.confl}/4 zaman dilimi uyuştu\n\n${body}`);
+      + `   1S ${fmt(f.h1)} · 4S ${fmt(f.h4)} · 1G ${fmt(f.d1)} · 1H ${fmt(f.w1)} · 1A ${fmt(f.mn)}`).join("\n\n");
+    await telegram(`<b>RSI Radar</b> — ${RULE.confl}/5 zaman dilimi uyuştu\n\n${body}`);
   }
   console.log(`\n${items.length} enstrüman · ${fired.length} yeni alarm · ${items.filter(i => i.err).length} hata`);
 };
