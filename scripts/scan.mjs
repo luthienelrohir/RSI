@@ -10,7 +10,7 @@ import { rollupHours, rollupCalendar, synthesizeDailyFromHourly, mergeDaily,
 import { rsiSeries, rsiLast, detectDivergences, round1, round2 } from "./lib/ta.mjs";
 import { mtfScore, extremeFlags, badges, reversalState, extremeRank, TF_LABEL, FLAG_TEXT } from "./lib/score.mjs";
 import { evaluate, formatTelegram, RULES } from "./alarms.mjs";
-import { CONDITIONS } from "./lib/backtest.mjs";
+import { CONDITIONS, macroSupport } from "./lib/backtest.mjs";
 
 const PERIOD   = Number(process.env.RSI_PERIOD || 14);
 const CONFL    = Number(process.env.CONFLUENCE || 5);
@@ -167,6 +167,8 @@ for (const it of list) {
       try { return !!c.test(rsiClosed.d1, rsiClosed.w1, rsiClosed.mn); } catch { return false; }
     }).map(c => ({ key: c.key, side: c.side, label: c.label }));
 
+    const macro = { os: macroSupport(rsiClosed, "os"), ob: macroSupport(rsiClosed, "ob") };
+
     const lastClose = dailyBars[dailyBars.length - 1].close;
     const prevClose = dayC.length ? dayC[dayC.length - 1].close : null;
     const dayChange = prevClose && dailyBars[dailyBars.length - 1].synthetic
@@ -174,12 +176,13 @@ for (const it of list) {
 
     items.push({
       id: it.id, name: it.name, sym: it.sym, p: it.p, proxy: !!it.proxy,
+      pip: it.pip ?? null, unit: it.unit ?? null,
       rsi, rsiClosed, score: {
         os: score.os, ob: score.ob, coverage: score.coverage, complete: score.complete,
         missing: score.missing, osClass: score.osClass.label, osKey: score.osClass.key,
         obClass: score.obClass.label, obKey: score.obClass.key
       },
-      flags, conditions, activeHist, badges: bdg, divergences, reversal, historical, pct,
+      flags, conditions, activeHist, macro, badges: bdg, divergences, reversal, historical, pct,
       streak, enteredAt, lastSeen,
       last: round2(lastClose), dayChange,
       source: dsource,

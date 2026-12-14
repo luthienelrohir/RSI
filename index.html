@@ -138,7 +138,8 @@
   input:focus,select:focus{outline:2px solid var(--os-hard);outline-offset:1px}
   .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px}
   .kv:last-child{border-bottom:0}
-  .kv .k{color:var(--ink-2)} .kv .v{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .kv .k{color:var(--ink-2);white-space:nowrap;flex:0 0 auto}
+  .kv .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;min-width:0}
 
   /* ayarlar */
   .modal{position:fixed;inset:0;z-index:80;display:none}
@@ -489,6 +490,9 @@ function renderBt(v) {
     const ul = el("ul", "rules");
     for (const c of i.activeHist) ul.appendChild(el("li", null, c.label));
     r.appendChild(ul);
+    const sdx = i.activeHist[0].side;
+    const mc = i.macro?.[sdx];
+    if (mc) r.appendChild(el("div", "hint", "Makro: " + mc.text));
     l.appendChild(r);
   }
   v.appendChild(l);
@@ -537,6 +541,10 @@ async function openDetail(id, jump) {
     const ul = el("ul", "rules"); for (const x of it.reversal.reasons) ul.appendChild(el("li", null, x));
     c.appendChild(ul); box.appendChild(c);
   }
+
+  /* giriş riski profili */
+  const cProf = el("div", "card"); cProf.appendChild(el("h3", null, "Giriş riski profili"));
+  cProf.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cProf);
 
   /* zaman dilimi tablosu */
   const c1 = el("div", "card");
@@ -606,6 +614,7 @@ async function openDetail(id, jump) {
   });
   fillPct(it, cPct);
   const btData = await fillBt(it, cBt);
+  fillProfile(it, cProf, btData);
   fillSim(it, cSim);
   fillRisk(it, cRisk, btData);
   if (jump === "bt") setTimeout(() => cBt.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
@@ -725,19 +734,26 @@ async function fillBt(it, card) {
     if (c.events < 10) wrap.appendChild(el("div", "note", "⚠ Örneklem çok küçük (10'dan az) — bu sayılar güvenilir değil."));
     else if (c.events < 25) wrap.appendChild(el("div", "note", "⚠ Sınırlı örneklem (25'ten az) — temkinli yorumlayın."));
     const sc2 = el("div", "scroller"), t = el("table", "tbl");
-    t.innerHTML = `<thead><tr><th>Ufuk</th><th>n</th><th>Poz%</th><th>Ort</th><th>Medyan</th><th>En iyi</th><th>En kötü</th><th>MAE</th><th>MAE med</th><th>MAE %90</th><th>MAE %95</th><th>MFE</th><th>İlk+</th><th>Toparl.</th><th>Koşulsuz ort</th></tr></thead>`;
+    const U = bt.unit || "pip", hasPip = !!bt.pip;
+    t.innerHTML = `<thead><tr><th>Ufuk</th><th>n</th><th>Poz%</th><th>Ort</th><th>Medyan</th>`
+      + (hasPip ? `<th>Medyan ${U}</th>` : "")
+      + `<th>En iyi</th><th>En kötü</th><th>MAE</th><th>MAE med</th>`
+      + (hasPip ? `<th>MAE med ${U}</th><th>MAE %90 ${U}</th>` : "")
+      + `<th>MAE %90</th><th>MAE %95</th><th>MFE</th><th>İlk+</th><th>Toparl.</th><th>Koşulsuz ort</th></tr></thead>`;
     const tb2 = el("tbody");
     for (const h of bt.horizons) {
       const s = c.stats?.[h]; const base = bt.baseline?.[h];
       const tr = el("tr");
       const put = (v, cls) => { const td = el("td", cls || "", v); tr.appendChild(td); };
       put(h + "g");
-      if (!s) { const td = el("td", null, "veri yok"); td.colSpan = 14; td.style.color = "var(--ink-3)"; tr.appendChild(td); tb2.appendChild(tr); continue; }
+      if (!s) { const td = el("td", null, "veri yok"); td.colSpan = hasPip ? 17 : 14; td.style.color = "var(--ink-3)"; tr.appendChild(td); tb2.appendChild(tr); continue; }
       put(s.n); put("%" + n1(s.pos));
       put(n2(s.avg) + "%", s.avg > 0 ? "pos" : s.avg < 0 ? "neg" : "");
       put(n2(s.med) + "%", s.med > 0 ? "pos" : s.med < 0 ? "neg" : "");
+      if (hasPip) put(s.pip ? (s.pip.med > 0 ? "+" : "") + s.pip.med : "—", s.pip?.med > 0 ? "pos" : s.pip?.med < 0 ? "neg" : "");
       put(n2(s.max) + "%", "pos"); put(n2(s.min) + "%", "neg");
       put(n2(s.mae) + "%", "neg"); put(n2(s.maeMed) + "%", "neg");
+      if (hasPip) { put(s.pip ? s.pip.maeMed : "—", "neg"); put(s.pip ? s.pip.maeP90 : "—", "neg"); }
       put(n2(s.maeP90) + "%", "neg"); put(n2(s.maeP95) + "%", "neg");
       put(n2(s.mfe) + "%", "pos");
       put(s.firstPosMed != null ? s.firstPosMed + "g" : "—");
@@ -751,6 +767,65 @@ async function fillBt(it, card) {
   card.appendChild(el("div", "hint", "MAE = girişten sonraki en büyük ters hareket, MFE = en büyük olumlu hareket. "
     + "Giriş, sinyalden sonraki ilk işlem barının açılışıdır. Spread, swap ve komisyon dahil değildir."));
   return bt;
+}
+
+/* ---- giriş riski profili ---- */
+function fillProfile(it, card, bt) {
+  card.innerHTML = ""; card.appendChild(el("h3", null, "Giriş riski profili"));
+  const act = it.activeHist ?? [];
+  if (!bt) { card.appendChild(el("div", "hint", "Backtest verisi yüklenemedi.")); return; }
+  if (!act.length) {
+    card.appendChild(el("div", "hint", "Bugün sağlanan tarihsel koşul yok — profil çıkarılamaz."));
+    return;
+  }
+  card.appendChild(el("div", "note",
+    "Aşağıdakiler geçmiş frekanslardır, kazanma olasılığı değildir. "
+    + "\"Güvenilirlik\" istatistiğin ne kadar sağlam olduğunu anlatır — örneklem sayısı ve olayların örtüşmesi."));
+
+  for (const a of act) {
+    const c = bt.conditions?.[a.key], pr = c?.profile;
+    const w = el("div"); w.style.marginTop = "12px";
+    const t = el("div"); t.style.fontWeight = "650"; t.style.fontSize = "12.5px"; t.textContent = a.label;
+    w.appendChild(t);
+    if (!pr) { w.appendChild(el("div", "hint", "Bu koşulun geçmişte yeterli bağımsız örneği yok.")); card.appendChild(w); continue; }
+    const unit = bt.unit || "pip";
+    const kv = (k, v) => { const d = el("div", "kv"); d.appendChild(el("span", "k", k)); d.appendChild(el("span", "v", v)); w.appendChild(d); };
+
+    kv("Örneklem", `${pr.n} bağımsız olay · örtüşme %${pr.overlapPct}`);
+    const relTone = pr.reliability === "yüksek" ? "" : pr.reliability === "orta" ? "" : "neg";
+    const relRow = el("div", "kv");
+    relRow.appendChild(el("span", "k", "İstatistik güvenilirliği"));
+    const rv = el("span", "v " + relTone, pr.reliability); relRow.appendChild(rv); w.appendChild(relRow);
+
+    if (pr.peakMed > 0) {
+      kv("En güçlü ufuk", `${pr.peak} gün · medyan ${n2(pr.peakMed)}%`
+        + (pr.peakPip != null ? ` (${pr.peakPip > 0 ? "+" : ""}${pr.peakPip} ${unit})` : ""));
+      kv("O ufukta pozitif oran", `%${n1(pr.peakPos)} (${pr.peakN} olay)`);
+      if (pr.edge != null) kv("Koşulsuz ortalamaya üstünlük", `${n2(pr.edge)} puan`);
+    } else {
+      w.appendChild(el("div", "note",
+        `Hiçbir ufukta medyan getiri pozitif değil (en iyisi ${pr.peak} günde ${n2(pr.peakMed)}%). `
+        + "Bu koşul geçmişte tek başına toparlanma habercisi olmamış."));
+    }
+    kv("Tipik ters hareket (medyan)", `${n2(pr.maeMed)}%`
+      + (pr.maePipMed != null ? ` · ${Math.abs(pr.maePipMed)} ${unit}` : ""));
+    kv("Kötü senaryo (%90 dilim)", `${n2(pr.maeP90)}%`
+      + (pr.maePipP90 != null ? ` · ${Math.abs(pr.maePipP90)} ${unit}` : ""));
+    if (pr.decayAt) kv("Sönüm", `${pr.decayAt}. günde etki yarıya iniyor`);
+    if (pr.turnsNegative) kv("Uzun vade", "en uzun ufukta medyan negatife dönüyor");
+
+    const rec = c.stats?.[String(pr.peak)]?.recent;
+    if (rec) kv("Son 5 yıl", `${rec.n} olay · %${n1(rec.pos)} pozitif · medyan ${n2(rec.med)}%`
+      + (rec.pipMed != null ? ` (${rec.pipMed > 0 ? "+" : ""}${rec.pipMed} ${unit})` : ""));
+
+    const mc = it.macro?.[a.side];
+    if (mc) kv("Makro destek", `${mc.level} — ${mc.text}`);
+    card.appendChild(w);
+  }
+  if (bt.pipNote) card.appendChild(el("div", "note", bt.pipNote));
+  card.appendChild(el("div", "hint",
+    "Ters hareket rakamları stop mesafesi seçerken işine yarar: aşağıdaki risk simülatöründe stop-out mesafeni "
+    + "bu değerlerle karşılaştırabilirsin. Spread, swap ve komisyon dahil değildir."));
 }
 
 /* ---- benzer senaryolar ---- */
@@ -851,7 +926,15 @@ function fillRisk(it, card, bt) {
     }
     // tarihsel MAE karşılaştırması
     const act = (it.activeHist ?? [])[0];
-    const maes = act && bt?.conditions?.[act.key]?.stats?.["90"]?.maes;
+    const st90 = act && bt?.conditions?.[act.key]?.stats?.["90"];
+    const maes = st90?.maes;
+    if (res.stopOutPips != null && st90?.maesPip?.length) {
+      const cmpP = compareWithHistory(res.stopOutPips, st90.maesPip);
+      if (cmpP) out.appendChild(el("div", "note",
+        `Pip cinsinden: stop-out mesafen ${res.stopOutPips} ${bt.unit || "pip"}. `
+        + `"${act.label}" koşulunun ${cmpP.total} geçmiş olayının ${cmpP.worse} tanesinde (%${cmpP.pct}) `
+        + `ters hareket bundan daha büyük olmuş.`));
+    }
     if (res.stopOutPct != null && maes?.length) {
       const cmp = compareWithHistory(res.stopOutPct, maes);
       if (cmp) out.appendChild(el("div", "note",

@@ -2,7 +2,7 @@
 import { rsiSeries, rsiLast, findPivots, detectDivergences, percentileOf } from "./lib/ta.mjs";
 import { rollupHours, rollupCalendar, asOfRsi, WilderRSI, synthesizeDailyFromHourly, mergeDaily, weekKey, DAY } from "./lib/tf.mjs";
 import { mtfScore, points, classify, extremeFlags, reversalState } from "./lib/score.mjs";
-import { findEvents, forwardStats, baseline, percentiles, similarity, CONDITIONS } from "./lib/backtest.mjs";
+import { findEvents, forwardStats, baseline, percentiles, similarity, CONDITIONS, conditionProfile, macroSupport } from "./lib/backtest.mjs";
 import { compute as riskCompute, compareWithHistory } from "../assets/risk.js";
 
 let pass = 0, fail = 0;
@@ -165,6 +165,33 @@ if (fsOne.stats[1]) {
   const expect = (bt[j].close - entry) / entry * 100;
   ok("giriş = sinyal sonrası barın açılışı", near(fsOne.stats[1].avg, Math.round(expect * 100) / 100, 0.02));
 } else ok("giriş = sinyal sonrası barın açılışı", false, "istatistik yok");
+
+/* pip ölçeği ve profil */
+head("Pip ölçeği ve giriş profili");
+const pipStats = forwardStats(bt, evs, [7, 30, 90], { pip: 0.0001, recentYears: 5 });
+ok("pip alanları üretildi", pipStats.stats[30]?.pip && typeof pipStats.stats[30].pip.med === "number");
+ok("pip MAE negatif tamsayı", Number.isInteger(pipStats.stats[30].pip.maeMed) && pipStats.stats[30].pip.maeMed <= 0);
+ok("pip %90 MAE, medyandan daha kötü", pipStats.stats[30].pip.maeP90 <= pipStats.stats[30].pip.maeMed);
+ok("pip ve yüzde aynı yönü gösteriyor",
+   Math.sign(pipStats.stats[30].pip.med) === Math.sign(pipStats.stats[30].med) || pipStats.stats[30].med === 0);
+ok("pip verilmezse alan null", forwardStats(bt, evs, [30]).stats[30].pip === null);
+ok("son dönem alt kümesi ayrı", pipStats.stats[30].recent === null || pipStats.stats[30].recent.n <= pipStats.stats[30].n);
+
+const condObj = { events: pipStats.events, overlapPct: pipStats.overlapPct, stats: pipStats.stats };
+const prof = conditionProfile(condObj, baseline(bt, [7, 30, 90]), [7, 30, 90], true);
+ok("profil tepe ufku buldu", [7, 30, 90].includes(prof.peak));
+ok("tepe, diğer ufuklardan iyi veya eşit", [7, 30, 90].every(h => !pipStats.stats[h] || pipStats.stats[h].med <= pipStats.stats[prof.peak].med + 1e-9));
+ok("güvenilirlik derecesi atandı", ["yüksek", "orta", "düşük", "çok düşük"].includes(prof.reliability));
+const relHigh = conditionProfile({ events: 60, overlapPct: 10, stats: pipStats.stats }, null, [7, 30, 90], true);
+ok("çok örnek + az örtüşme → yüksek güvenilirlik", relHigh.reliability === "yüksek");
+const relLow = conditionProfile({ events: 6, overlapPct: 80, stats: pipStats.stats }, null, [7, 30, 90], true);
+ok("az örnek → çok düşük güvenilirlik", relLow.reliability === "çok düşük");
+
+/* makro destek */
+ok("haftalık+aylık uçta → güçlü", macroSupport({ w1: 25, mn: 28 }, "os").level === "güçlü");
+ok("yalnız haftalık uçta → kısmi", macroSupport({ w1: 25, mn: 45 }, "os").level === "kısmi");
+ok("aylık ortalarda → makro destek yok", (() => { const m = macroSupport({ w1: 45, mn: 48 }, "os"); return m.level === "yok" && m.monthlyMid === true; })());
+ok("aşırı alım tarafı simetrik", macroSupport({ w1: 78, mn: 76 }, "ob").level === "güçlü");
 
 const base = baseline(bt, [7, 30]);
 ok("koşulsuz referans hesaplandı", base[7] && base[7].n > 100);

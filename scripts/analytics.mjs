@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import { readHistory, writeJson, paths, ROOT } from "./lib/store.mjs";
 import { asOfRsi, ymd, DAY } from "./lib/tf.mjs";
-import { CONDITIONS, HORIZONS, findEvents, forwardStats, baseline, percentiles, similarity } from "./lib/backtest.mjs";
+import { CONDITIONS, HORIZONS, findEvents, forwardStats, baseline, percentiles, similarity, conditionProfile } from "./lib/backtest.mjs";
 
 const PERIOD = Number(process.env.RSI_PERIOD || 14);
 const MIN_BARS = 260;
@@ -26,17 +26,20 @@ for (const it of list) {
   const refVec = { d1: asof.d[lastIdx], w1: asof.w[lastIdx], mn: asof.m[lastIdx] };
 
   // --- backtest ---
+  const pip = it.pip && !it.proxy ? it.pip : null;
+  const base = baseline(daily, HORIZONS);
   const conds = {};
   if (DO_BT) for (const c of CONDITIONS) {
     const ev = findEvents(asof, c);
     if (!ev.length) { conds[c.key] = { label: c.label, side: c.side, events: 0, stats: null }; continue; }
-    const fs1 = forwardStats(daily, ev, HORIZONS);
+    const fs1 = forwardStats(daily, ev, HORIZONS, { pip, recentYears: 5 });
     conds[c.key] = {
       label: c.label, side: c.side,
       events: fs1.events, overlapPct: fs1.overlapPct,
       firstDate: ymd(daily[ev[0]].t), lastDate: ymd(daily[ev[ev.length - 1]].t),
       stats: fs1.stats
     };
+    conds[c.key].profile = conditionProfile(conds[c.key], base, HORIZONS, c.side === "os");
   }
 
   const pct = percentiles(daily, PERIOD, refVec);
@@ -48,7 +51,11 @@ for (const it of list) {
     coverage: { from: ymd(daily[0].t), to: ymd(daily[lastIdx].t), bars: daily.length,
                 years: Math.round((daily[lastIdx].t - daily[0].t) / (365.25 * DAY) * 10) / 10 },
     note: "Tarihsel testler yalnız günlük, haftalık ve aylık RSI ile yapılır; saatlik ve 4 saatlik geçmiş yoktur. Spread, swap ve komisyon dahil değildir.",
-    baseline: baseline(daily, HORIZONS),
+    pip, unit: it.unit ?? null,
+    pipNote: pip ? (daily[daily.length - 1].close / Math.min(...daily.map(b => b.close)) > 3
+      ? "Fiyat ölçeği geçmişte çok değiştiği için eski olayların pip değerleri bugünkü fiyat seviyesiyle doğrudan karşılaştırılamaz; son 5 yıl satırına bakın."
+      : null) : "Bu enstrüman vekil ETF ile izlendiği için pip/puan değerleri MT5'teki CFD ile aynı ölçekte değildir; yalnız yüzde kullanılır.",
+    baseline: base,
     conditions: conds
   });
   await writeJson(paths.sub("percentiles", it.id), {

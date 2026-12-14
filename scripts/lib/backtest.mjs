@@ -51,7 +51,9 @@ export function findEvents(asof, cond) {
 }
 
 /** Bir olay kümesi için ileriye dönük istatistikler. */
-export function forwardStats(daily, events, horizons = HORIZONS) {
+export function forwardStats(daily, events, horizons = HORIZONS, opt = {}) {
+  const pip = opt.pip && opt.pip > 0 ? opt.pip : null;
+  const recentFrom = opt.recentYears ? Date.now() - opt.recentYears * 365.25 * DAY : null;
   const n = daily.length;
   const maxH = horizons[horizons.length - 1];
   const per = Object.fromEntries(horizons.map(h => [h, []]));
@@ -84,6 +86,8 @@ export function forwardStats(daily, events, horizons = HORIZONS) {
             ret: (daily[j].close - entry) / entry * 100,
             mae: (lo - entry) / entry * 100,
             mfe: (hi - entry) / entry * 100,
+            retAbs: daily[j].close - entry, maeAbs: lo - entry, mfeAbs: hi - entry,
+            recent: recentFrom != null && daily[e].t >= recentFrom,
             firstPos, recovery
           });
         }
@@ -105,6 +109,9 @@ export function forwardStats(daily, events, horizons = HORIZONS) {
     const fp = rows.map(r => r.firstPos).filter(v => v != null);
     const rc = rows.map(r => r.recovery).filter(v => v != null);
     const sorted = [...rets].sort((a, b) => a - b);
+    const inPip = v => (pip ? Math.round(v / pip) : null);
+    const maeAbsSorted = rows.map(r => Math.abs(r.maeAbs)).sort((a, b) => a - b);
+    const rec = rows.filter(r => r.recent);
     out[h] = {
       n: rows.length,
       pos: Math.round(rets.filter(v => v > 0).length / rets.length * 1000) / 10,
@@ -118,7 +125,23 @@ export function forwardStats(daily, events, horizons = HORIZONS) {
       maeP95: round2(-quantile(maes, 0.95)),
       firstPosMed: fp.length ? Math.round(median(fp)) : null,
       recoveryMed: rc.length ? Math.round(median(rc)) : null,
-      maes: h === 90 ? rows.map(r => round2(r.mae)).slice(-200) : undefined
+      maes: h === 90 ? rows.map(r => round2(r.mae)).slice(-200) : undefined,
+      maesPip: (pip && h === 90) ? rows.map(r => inPip(r.maeAbs)).slice(-200) : undefined,
+      pip: pip ? {
+        med:     inPip(median(rows.map(r => r.retAbs))),
+        avg:     inPip(mean(rows.map(r => r.retAbs))),
+        maeMed:  -inPip(quantile(maeAbsSorted, 0.5)),
+        maeP90:  -inPip(quantile(maeAbsSorted, 0.9)),
+        maeP95:  -inPip(quantile(maeAbsSorted, 0.95)),
+        mfeMed:  inPip(median(rows.map(r => Math.abs(r.mfeAbs))))
+      } : null,
+      recent: rec.length >= 3 ? {
+        n: rec.length,
+        pos: Math.round(rec.filter(r => r.ret > 0).length / rec.length * 1000) / 10,
+        med: round2(median(rec.map(r => r.ret))),
+        pipMed: pip ? inPip(median(rec.map(r => r.retAbs))) : null,
+        maeMed: round2(-quantile(rec.map(r => Math.abs(r.mae)).sort((a, b) => a - b), 0.5))
+      } : null
     };
   }
   return { stats: out, events: usable.length, overlap,
@@ -244,4 +267,62 @@ export function similarity(daily, period, current, { top = 10, minGapDays = 30, 
     };
   });
   return { events, note: null };
+}
+
+
+/** Bir koşulun "giriş riski profili": nerede tepe yapıyor, ne zaman sönüyor,
+ *  istatistik ne kadar güvenilir, tipik ters hareket ne kadar.
+ *  Kazanma olasılığı değil; geçmiş frekansların özetidir. */
+export function conditionProfile(cond, baselineStats, horizons = HORIZONS, longSide = true) {
+  const st = cond.stats;
+  if (!st) return null;
+  const sign = longSide ? 1 : -1;
+  const val = h => (st[h] ? sign * st[h].med : null);
+  let peak = null;
+  for (const h of horizons) if (st[h] && (peak == null || val(h) > val(peak))) peak = h;
+  if (peak == null) return null;
+  const peakMed = val(peak);
+  const later = horizons.filter(h => h > peak && st[h]);
+  const decayAt = later.find(h => val(h) < peakMed * 0.5) ?? null;
+  const lastH = horizons.filter(h => st[h]).pop();
+  const turnsNegative = lastH != null && val(lastH) < 0;
+
+  const n = cond.events ?? 0, ov = cond.overlapPct ?? 0;
+  let reliability = "çok düşük";
+  if (n >= 40 && ov < 40) reliability = "yüksek";
+  else if (n >= 25 && ov < 60) reliability = "orta";
+  else if (n >= 10) reliability = "düşük";
+
+  const base = baselineStats?.[peak];
+  const edge = base?.med != null && st[peak] ? round2(sign * (st[peak].med - base.med)) : null;
+
+  return {
+    peak, peakMed: round2(peakMed),
+    peakPos: st[peak]?.pos ?? null,
+    peakN: st[peak]?.n ?? null,
+    peakPip: st[peak]?.pip?.med ?? null,
+    maeMed: st[peak]?.maeMed ?? null,
+    maeP90: st[peak]?.maeP90 ?? null,
+    maePipMed: st[peak]?.pip?.maeMed ?? null,
+    maePipP90: st[peak]?.pip?.maeP90 ?? null,
+    decayAt, turnsNegative,
+    edge, reliability, n, overlapPct: ov
+  };
+}
+
+/** Üst zaman dilimleri bu yönü destekliyor mu? */
+export function macroSupport(rsi, side) {
+  const v = tf => rsi?.[tf];
+  const extreme = (x, lo) => x != null && (side === "os" ? x < lo : x > 100 - lo);
+  const w = extreme(v("w1"), 30), m = extreme(v("mn"), 30);
+  const mid = v("mn") != null && v("mn") > 40 && v("mn") < 60;
+  return {
+    weekly: w, monthly: m, monthlyMid: mid,
+    level: w && m ? "güçlü" : w || m ? "kısmi" : "yok",
+    text: w && m ? "haftalık ve aylık da aynı uçta"
+        : w ? "haftalık uçta, aylık değil"
+        : m ? "aylık uçta, haftalık değil"
+        : mid ? `aylık RSI ${v("mn") == null ? "—" : v("mn").toFixed(1)} ile ortalarda — makro destek yok`
+        : "üst zaman dilimlerinde uç yok"
+  };
 }
