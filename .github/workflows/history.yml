@@ -1,0 +1,66 @@
+name: Tarihsel veri
+
+on:
+  schedule:
+    - cron: "40 3 * * *"      # her gün UTC 03:40 (TR 06:40), piyasa kapalıyken
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Tüm geçmişi yeniden indir (ilk kurulum veya onarım)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rsi-history
+  cancel-in-progress: false
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Geçmişi güncelle
+        env:
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+          RSI_PERIOD: "14"
+          HISTORY_DEPTH: "5000"
+        run: node scripts/backfill.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.full) && '--full' || '' }}
+      - name: Backtest günü mü?
+        id: bt
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "7" ]; then
+            echo "run=1" >> $GITHUB_OUTPUT
+          else
+            echo "run=0" >> $GITHUB_OUTPUT
+          fi
+      - name: Analizleri üret
+        env:
+          RSI_PERIOD: "14"
+          BACKTEST: ${{ steps.bt.outputs.run }}
+        run: node scripts/analytics.mjs
+      - name: Kaydet
+        run: |
+          git config user.name  "rsi-radar"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "degisiklik yok"
+            exit 0
+          fi
+          git commit -m "gecmis + analiz $(date -u '+%Y-%m-%d')"
+          for i in 1 2 3 4; do
+            if git push; then echo "kaydedildi"; exit 0; fi
+            git pull --rebase --autostash origin main || true
+            sleep $((i * 5))
+          done
+          echo "::error::push edilemedi"
+          exit 1

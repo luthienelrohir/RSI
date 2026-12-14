@@ -5,237 +5,221 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="RSI Radar">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0b0b'/%3E%3Cpath d='M4 22l6-8 5 5 5-11 8 10' stroke='%23338ced' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>RSI Radar</title>
 <style>
   :root{
     color-scheme: dark;
-    --plane:#0b0b0b; --surface:#191919; --surface-2:#202020; --line:#303030;
+    --plane:#0b0b0b; --surface:#191919; --surface-2:#202020; --surface-3:#262626; --line:#303030;
     --ink:#efefef; --ink-2:#9c9c9c; --ink-3:#6e6e6e;
     --ob-hard:#dc3c3d; --ob-near:#eb6263; --os-hard:#338ced; --os-near:#6aabf1;
     --mid:#4a4a4a; --good:#0aac23; --warn:#fbb315;
-    --radius:14px;
     --mono: ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
   }
   :root[data-theme="light"]{
     color-scheme: light;
-    --plane:#f9f9f9; --surface:#ffffff; --surface-2:#f4f4f4; --line:#e7e7e7;
+    --plane:#f9f9f9; --surface:#ffffff; --surface-2:#f4f4f4; --surface-3:#ececec; --line:#e7e7e7;
     --ink:#191919; --ink-2:#666666; --ink-3:#8c8c8c;
-    --ob-hard:#dc3c3d; --ob-near:#f3908f; --os-hard:#2370cd; --os-near:#84b9f3;
-    --mid:#bdbdbd;
+    --ob-hard:#dc3c3d; --ob-near:#f3908f; --os-hard:#2370cd; --os-near:#84b9f3; --mid:#bdbdbd;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;overflow-x:hidden}
   body{background:var(--plane);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;
-       -webkit-font-smoothing:antialiased}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 12px 56px}
+       -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 12px 64px}
+  button{font-family:inherit}
 
-  header.top{position:sticky;top:0;z-index:30;background:var(--plane);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
-    max-width:1040px;margin:0 auto}
+  /* header */
+  header.top{position:sticky;top:0;z-index:40;background:var(--plane);border-bottom:1px solid var(--line)}
+  .topin{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
   .brand{flex:1;min-width:0}
   .brand h1{font-size:16px;margin:0;font-weight:650;letter-spacing:-.01em}
-  .brand .sub{font-size:11.5px;color:var(--ink-2);font-family:var(--mono);
+  .brand .sub{font-size:11px;color:var(--ink-2);font-family:var(--mono);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .iconbtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:16px}
-  .iconbtn:active{transform:scale(.96)}
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:15px}
+  .iconbtn:active{transform:scale(.95)}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;max-width:1040px;margin:0 auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{appearance:none;border:1px solid transparent;background:var(--surface-2);color:var(--ink-2);
+    font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--plane)}
+  .tabs .cnt{font-size:10px;opacity:.75;margin-left:4px}
 
-  .alarms{margin:14px 0 2px}
-  .alarms h2,.listhead h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);
-    margin:0 0 8px;font-weight:600}
-  .acard{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
-    border-left:3px solid var(--ob-hard);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-  .acard.os{border-left-color:var(--os-hard)}
-  .acard .nm{font-weight:650;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .acard .tag{font-family:var(--mono);font-size:11px;color:var(--ink-2);white-space:nowrap}
-  .pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:999px;
-    background:var(--ob-hard);color:#fff;white-space:nowrap}
-  .pill.os{background:var(--os-hard)}
+  /* satır */
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .row{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px 10px;cursor:pointer}
+  .row:active{background:var(--surface-2)}
+  .row.os{border-left:3px solid var(--os-hard)}
+  .row.ob{border-left:3px solid var(--ob-hard)}
+  .r1{display:flex;align-items:center;gap:7px;min-width:0}
+  .r1 .nm{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .r1 .sp{flex:1}
+  .px{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+  .chip{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;white-space:nowrap;
+    border:1px solid transparent}
+  .chip.os{background:rgba(51,140,237,.16);color:var(--os-hard);border-color:rgba(51,140,237,.35)}
+  .chip.ob{background:rgba(220,60,61,.16);color:var(--ob-hard);border-color:rgba(220,60,61,.35)}
+  .chip.n{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+  .tagx{font-size:9px;font-weight:700;padding:1px 4px;border-radius:4px;background:var(--surface-2);
+    color:var(--ink-3);border:1px solid var(--line);letter-spacing:.02em}
+  .badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .bdg{font-size:10px;font-weight:650;padding:2px 6px;border-radius:6px;white-space:nowrap}
+  .bdg.os{background:rgba(51,140,237,.14);color:var(--os-near)}
+  .bdg.ob{background:rgba(220,60,61,.14);color:var(--ob-near)}
 
-  .listhead{display:flex;align-items:center;gap:8px;margin:20px 0 8px}
-  .listhead h2{flex:1;margin:0}
-  .seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
-  .seg button{appearance:none;border:0;background:transparent;color:var(--ink-2);font-size:11.5px;font-weight:600;
-    padding:5px 9px;border-radius:8px;cursor:pointer;font-family:var(--sans)}
-  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+  .tfgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:8px}
+  .tf{text-align:center;min-width:0}
+  .tf .lb{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.03em}
+  .tf .vl{font-family:var(--mono);font-size:14px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}
+  .tf .vl .ar{font-size:8.5px;vertical-align:1px;color:var(--ink-2);margin-left:1px}
+  .tf .dl{font-family:var(--mono);font-size:9px;line-height:1.1;height:11px}
+  .tf .dl.up{color:var(--ob-near)} .tf .dl.dn{color:var(--os-near)} .tf .dl.fl{color:var(--ink-3)}
+  .tf .mtr{height:3px;border-radius:3px;background:var(--line);margin:3px auto 0;width:84%;position:relative;overflow:hidden}
+  .tf .mtr>i{position:absolute;top:0;bottom:0;border-radius:3px}
+  .tf .mtr>u{position:absolute;top:0;bottom:0;width:1px;background:var(--ink-3);opacity:.5;left:50%}
+  .tf.na .vl{color:var(--ink-3);font-weight:500}
 
-  table.grid{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);
-    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;table-layout:fixed}
-  table.grid th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600;
-    text-align:center;padding:9px 4px;border-bottom:1px solid var(--line);background:var(--surface-2)}
-  table.grid th:first-child{text-align:left;padding-left:12px}
-  table.grid td{padding:0;border-bottom:1px solid var(--line);vertical-align:middle}
-  table.grid tr:last-child td{border-bottom:0}
-  tr.row{cursor:pointer}
-  tr.row:hover td{background:var(--surface-2)}
-  td.nm{padding:9px 6px 9px 12px;overflow:hidden}
-  .nmwrap .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .nmwrap .s{font-size:10.5px;color:var(--ink-3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  td.cell{text-align:center;padding:7px 2px;width:50px}
-  th.cell{width:50px}
-  th.st,td.st{width:26px}
-  .val{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:1.1;
-    font-variant-numeric:tabular-nums}
-  .val .g{font-size:9px;vertical-align:1px;color:var(--ink-2)}
-  .val.dim{color:var(--ink-3);font-weight:500}
-  .meter{height:4px;border-radius:4px;background:var(--line);margin:4px auto 0;width:36px;position:relative;overflow:hidden}
-  .meter>i{position:absolute;top:0;bottom:0;border-radius:4px}
-  .meter>u{position:absolute;top:-1px;bottom:-1px;width:1px;background:var(--ink-3);opacity:.55}
-  td.st{text-align:right;padding-right:10px}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:50%}
-
-  tr.det td{background:var(--surface-2)}
-  .detin{padding:12px 12px 14px;border-top:1px dashed var(--line)}
-  .drow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-  .drow .lbl{font-family:var(--mono);font-size:11px;color:var(--ink-2);width:30px;flex:0 0 auto}
-  .dbar{flex:1;height:8px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}
-  .dbar>i{position:absolute;top:0;bottom:0;border-radius:8px}
-  .dbar>u{position:absolute;top:0;bottom:0;width:1px;background:var(--ink-3);opacity:.6}
-  .drow .num{font-family:var(--mono);font-size:12.5px;width:44px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
-  .dmeta{font-size:11.5px;color:var(--ink-3);font-family:var(--mono);margin-top:8px;word-break:break-word}
-  .dmeta .err{color:var(--ob-hard)}
-
-  .legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 2px 0;font-size:11px;color:var(--ink-2)}
-  .legend span{display:inline-flex;align-items:center;gap:5px}
-  .sw{width:14px;height:6px;border-radius:3px;display:inline-block}
-  .tagx{font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:5px;background:var(--surface-2);
-    color:var(--ink-2);border:1px solid var(--line);margin-left:5px}
-
-  .sheet{position:fixed;inset:0;z-index:60;display:none}
-  .sheet.open{display:block}
-  .sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-  .sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--plane);
-    border-top-left-radius:18px;border-top-right-radius:18px;border-top:1px solid var(--line);
-    padding:6px 14px calc(26px + env(safe-area-inset-bottom))}
-  @media(min-width:760px){.sheet .panel{left:50%;transform:translateX(-50%);width:620px;border-radius:18px;bottom:4vh;border:1px solid var(--line)}}
-  .grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:8px auto 12px}
-  .sheet h3{font-size:15px;margin:18px 0 8px}
-  .sheet h3:first-of-type{margin-top:4px}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
-  .fld label{font-size:12px;color:var(--ink-2);font-weight:600}
   .hint{font-size:11.5px;color:var(--ink-3);line-height:1.45}
-  input[type=number],select{appearance:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);
-    border-radius:10px;padding:9px 11px;font-size:14px;font-family:var(--mono);width:100%}
-  .sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .sw-row:last-child{border-bottom:0}
-  .sw-row .tx{font-size:13.5px}
-  .sw-row .tx small{display:block;color:var(--ink-3);font-size:11.5px}
-  .toggle{position:relative;width:46px;height:27px;flex:0 0 auto}
+  .sechead{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);
+    margin:18px 0 8px;font-weight:650}
+  .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:26px 10px}
+  .note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font-size:11.5px;color:var(--ink-2);line-height:1.5;margin-top:10px}
+  .rules{margin:7px 0 0;padding-left:16px;font-size:11.5px;color:var(--ink-2);line-height:1.6}
+  .rules li{margin:0}
+
+  /* tablolar */
+  .tbl{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+  .tbl th{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);font-weight:600;
+    text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tbl th:first-child,.tbl td:first-child{text-align:left}
+  .tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbl tr:last-child td{border-bottom:0}
+  .pos{color:var(--good)} .neg{color:var(--ob-hard)}
+  .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+
+  /* detay */
+  .sheet{position:fixed;inset:0;z-index:70;display:none;background:var(--plane)}
+  .sheet.open{display:block}
+  .sheet .scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:0 12px calc(40px + env(safe-area-inset-bottom))}
+  .dhead{position:sticky;top:0;background:var(--plane);padding:calc(8px + env(safe-area-inset-top)) 0 8px;
+    border-bottom:1px solid var(--line);z-index:5;margin:0 -12px;padding-left:12px;padding-right:12px}
+  .dhead .r{display:flex;align-items:center;gap:10px}
+  .dhead h2{font-size:17px;margin:0;font-weight:650}
+  .dhead .meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .stat .k{font-size:10px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+  .stat .v{font-family:var(--mono);font-size:16px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stat .s{font-size:10.5px;color:var(--ink-2);margin-top:1px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:10px}
+  .card h3{font-size:12.5px;margin:0 0 9px;font-weight:650}
+  #chart{height:260px;width:100%}
+  #rsichart{height:110px;width:100%;margin-top:4px}
+  .chartbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .mini{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);
+    font-size:11px;font-weight:600;padding:4px 9px;border-radius:7px;cursor:pointer}
+  .mini[aria-pressed="true"]{background:var(--ink);color:var(--plane);border-color:var(--ink)}
+
+  /* form */
+  .frm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fld label{font-size:10.5px;color:var(--ink-3)}
+  input,select{appearance:none;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:8px 9px;font-size:14px;font-family:var(--mono);width:100%;min-width:0}
+  input:focus,select:focus{outline:2px solid var(--os-hard);outline-offset:1px}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--ink-2)} .kv .v{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ayarlar */
+  .modal{position:fixed;inset:0;z-index:80;display:none}
+  .modal.open{display:block}
+  .modal .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+  .modal .panel{position:absolute;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:var(--plane);
+    border-top-left-radius:16px;border-top-right-radius:16px;border-top:1px solid var(--line);
+    padding:6px 14px calc(24px + env(safe-area-inset-bottom))}
+  @media(min-width:760px){.modal .panel{left:50%;transform:translateX(-50%);width:620px;border-radius:16px;bottom:4vh;border:1px solid var(--line)}}
+  .grab{width:36px;height:4px;border-radius:4px;background:var(--line);margin:8px auto 12px}
+  .swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .swrow:last-child{border-bottom:0}
+  .swrow .tx{font-size:13px}.swrow .tx small{display:block;color:var(--ink-3);font-size:11px}
+  .toggle{position:relative;width:44px;height:26px;flex:0 0 auto}
   .toggle input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
   .toggle i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.18s}
-  .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.18s}
+  .toggle i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.18s}
   .toggle input:checked + i{background:var(--good)}
-  .toggle input:checked + i::after{transform:translateX(19px)}
-  .log{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);max-height:220px;overflow:auto;
-    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
-  .log div{padding:3px 0;border-bottom:1px solid var(--line)}
-  .log div:last-child{border-bottom:0}
-  button.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:9px;cursor:pointer;font-family:var(--sans)}
-  button.btn.solid{background:var(--ink);color:var(--plane);border-color:var(--ink)}
-  .foot{margin-top:22px;font-size:11.5px;color:var(--ink-3);line-height:1.6;text-align:center}
-  .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:28px 10px}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
-    background:var(--ink);color:var(--plane);font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;
-    z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw;text-align:center}
+  .toggle input:checked + i::after{transform:translateX(18px)}
+  .log{font-family:var(--mono);font-size:11px;color:var(--ink-2);max-height:210px;overflow:auto;
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px}
+  .log div{padding:3px 0;border-bottom:1px solid var(--line)} .log div:last-child{border-bottom:0}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:9px;cursor:pointer}
+  .btn.solid{background:var(--ink);color:var(--plane);border-color:var(--ink)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));
+    background:var(--ink);color:var(--plane);font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:999px;
+    z-index:95;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .toast.show{opacity:1}
+  .foot{margin-top:20px;font-size:11px;color:var(--ink-3);line-height:1.6;text-align:center}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <button class="iconbtn" id="btnTheme" title="Tema">◐</button>
-  <div class="brand">
-    <h1>RSI Radar</h1>
-    <div class="sub" id="status">Yükleniyor…</div>
+  <div class="topin">
+    <button class="iconbtn" id="btnTheme" title="Tema" aria-label="Tema">◐</button>
+    <div class="brand">
+      <h1>RSI Radar</h1>
+      <div class="sub" id="status">Yükleniyor…</div>
+    </div>
+    <button class="iconbtn" id="btnRefresh" title="Yenile" aria-label="Yenile">↻</button>
+    <button class="iconbtn" id="btnSettings" title="Ayarlar" aria-label="Ayarlar">⚙</button>
   </div>
-  <button class="iconbtn" id="btnRefresh" title="Yenile">↻</button>
-  <button class="iconbtn" id="btnSettings" title="Ayarlar">⚙</button>
+  <div class="tabs" id="tabs" role="tablist"></div>
 </header>
 
 <div class="wrap">
-  <section class="alarms" id="alarmBox" style="display:none">
-    <h2>Aktif alarmlar</h2>
-    <div id="alarmList"></div>
-  </section>
-
-  <div class="listhead">
-    <h2>Enstrümanlar</h2>
-    <div class="seg" id="segFilter">
-      <button data-f="all" aria-pressed="true">Tümü</button>
-      <button data-f="alarm" aria-pressed="false">Alarm</button>
-      <button data-f="extreme" aria-pressed="false">Uç</button>
-    </div>
-  </div>
-
-  <table class="grid">
-    <thead><tr>
-      <th>Enstrüman</th>
-      <th class="cell">1S</th><th class="cell">4S</th><th class="cell">1G</th><th class="cell">1H</th><th class="cell">1A</th>
-      <th class="st"></th>
-    </tr></thead>
-    <tbody id="tbody"></tbody>
-  </table>
-
-  <div class="legend">
-    <span><i class="sw" style="background:var(--os-hard)"></i> ▼ Aşırı satım</span>
-    <span><i class="sw" style="background:var(--os-near)"></i> Satıma yakın</span>
-    <span><i class="sw" style="background:var(--mid)"></i> Nötr</span>
-    <span><i class="sw" style="background:var(--ob-near)"></i> Alıma yakın</span>
-    <span><i class="sw" style="background:var(--ob-hard)"></i> ▲ Aşırı alım</span>
-  </div>
-
+  <div id="view"></div>
   <div class="foot">
-    RSI(<span id="fPeriod">14</span>) · Wilder · 1S saatlik, 4S 4 saatlik, 1G günlük, 1H haftalık, 1A aylık<br>
-    Veriler sunucu tarafında saat başı taranır. Yatırım tavsiyesi değildir.
+    RSI(<span id="fP">14</span>) · Wilder · 1S saatlik · 4S 4 saatlik · 1G günlük · 1H haftalık · 1A aylık<br>
+    Skorlar RSI uçluğunu ölçer; başarı olasılığı veya işlem sinyali değildir. Yatırım tavsiyesi değildir.
   </div>
 </div>
 
-<div class="sheet" id="sheet">
+<div class="sheet" id="detail"><div class="scroll" id="detailBody"></div></div>
+
+<div class="modal" id="settings">
   <div class="scrim" data-close></div>
   <div class="panel">
     <div class="grab"></div>
-
-    <h3>Alarm eşikleri</h3>
-    <div class="two">
-      <div class="fld"><label for="obNear">Alıma yakın ≥</label><input type="number" id="obNear" min="50" max="100"></div>
-      <div class="fld"><label for="obHard">Aşırı alım ≥</label><input type="number" id="obHard" min="50" max="100"></div>
-      <div class="fld"><label for="osNear">Satıma yakın ≤</label><input type="number" id="osNear" min="0" max="50"></div>
-      <div class="fld"><label for="osHard">Aşırı satım ≤</label><input type="number" id="osHard" min="0" max="50"></div>
-    </div>
-    <div class="fld">
-      <label for="confl">Alarm için kaç zaman dilimi uyuşmalı?</label>
-      <select id="confl">
-        <option value="5">5 / 5 — beşi de aynı uçta</option>
-        <option value="4">4 / 5 — en az dördü</option>
-        <option value="3">3 / 5 — en az üçü</option>
-        <option value="2">2 / 5 — en az ikisi</option>
-      </select>
-      <div class="hint">Buradaki değişiklik yalnızca bu ekranı etkiler. Telegram bildirimlerinin eşiği
-      deponun <b>scan.yml</b> dosyasındadır.</div>
-    </div>
-
-    <h3>Bildirim</h3>
-    <div class="sw-row">
+    <h3 style="font-size:15px;margin:4px 0 8px">Bildirim</h3>
+    <div class="swrow">
       <div class="tx">Tarayıcı bildirimi<small>Sayfa açıkken yeni alarmda uyarır</small></div>
-      <label class="toggle"><input type="checkbox" id="notif"><i></i></label>
+      <label class="toggle"><input type="checkbox" id="optNotif"><i></i></label>
     </div>
-    <div class="sw-row">
+    <div class="swrow">
       <div class="tx">Sesli uyarı<small>Yeni alarmda kısa bip</small></div>
-      <label class="toggle"><input type="checkbox" id="sound"><i></i></label>
+      <label class="toggle"><input type="checkbox" id="optSound"><i></i></label>
     </div>
-    <div class="hint" style="margin-top:12px">
-      Telefon kapalıyken de haber almak için depoya <b>TELEGRAM_BOT_TOKEN</b> ve
-      <b>TELEGRAM_CHAT_ID</b> secret'larını ekle; tarama her alarmda Telegram'dan mesaj atar.
-    </div>
+    <p class="hint" style="margin-top:10px">Telefon kapalıyken de haber almak için tarama Telegram'a mesaj atar;
+      eşikler deponun <b>scan.yml</b> dosyasındadır.</p>
 
-    <h3>Alarm geçmişi</h3>
-    <div class="log" id="log"><div>— kayıt yok —</div></div>
+    <h3 style="font-size:15px;margin:18px 0 8px">Veri kapsamı</h3>
+    <div id="coverage" class="log"></div>
 
-    <div style="display:flex;gap:8px;margin-top:18px">
+    <h3 style="font-size:15px;margin:18px 0 8px">Alarm geçmişi</h3>
+    <div class="log" id="log"></div>
+
+    <div style="display:flex;gap:8px;margin-top:16px">
       <button class="btn solid" data-close style="flex:1">Kapat</button>
     </div>
   </div>
@@ -243,219 +227,731 @@
 
 <div class="toast" id="toast"></div>
 
-<script>
-(function(){
-"use strict";
-var LS={get:function(k,d){try{var v=localStorage.getItem("rsi."+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
-        set:function(k,v){try{localStorage.setItem("rsi."+k,JSON.stringify(v));}catch(e){}}};
-var CFG={obNear:LS.get("obNear",65),obHard:LS.get("obHard",70),osNear:LS.get("osNear",35),osHard:LS.get("osHard",30),
-         confl:LS.get("confl",5),notif:LS.get("notif",false),sound:LS.get("sound",false),
-         theme:LS.get("theme","dark"),filter:"all"};
-var DATA={items:[],log:[]}, PREV=LS.get("prev",{}), openRow=null;
-var TF=[["h1","1S"],["h4","4S"],["d1","1G"],["w1","1H"],["mn","1A"]];
+<script type="module">
+import { compute as riskCompute, compareWithHistory } from "./assets/risk.js";
 
-function $(s){return document.querySelector(s);}
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function fmt(v){return v==null?"—":Number(v).toFixed(1);}
-function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);
-  t._t=setTimeout(function(){t.classList.remove("show");},2800);}
+/* ============ durum ============ */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem("rsi." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("rsi." + k, JSON.stringify(v)); } catch {} }
+};
+const S = {
+  data: null, meta: null, tab: "all", detail: null,
+  cache: { chart: {}, bt: {}, pc: {}, sim: {} },
+  seen: LS.get("seen", {}),
+  notif: LS.get("notif", false), sound: LS.get("sound", false),
+  theme: LS.get("theme", "dark"),
+  chartRange: LS.get("chartRange", 250), showDiv: LS.get("showDiv", true)
+};
+const TF = [["h1", "1S"], ["h4", "4S"], ["d1", "1G"], ["w1", "1H"], ["mn", "1A"]];
+const TABS = [
+  { k: "all",  t: "Tümü" }, { k: "alarm", t: "Alarm" }, { k: "ext", t: "Ekstrem" },
+  { k: "div",  t: "Uyumsuzluk" }, { k: "bt", t: "Backtest" }
+];
 
-function band(v){if(v==null)return "na";
-  if(v>=CFG.obHard)return "ob2"; if(v>=CFG.obNear)return "ob1";
-  if(v<=CFG.osHard)return "os2"; if(v<=CFG.osNear)return "os1"; return "mid";}
-function col(b){return b==="ob2"?"var(--ob-hard)":b==="ob1"?"var(--ob-near)":
-  b==="os2"?"var(--os-hard)":b==="os1"?"var(--os-near)":"var(--mid)";}
-function alarmOf(it){
-  if(it.err) return null;
-  var vs=TF.map(function(p){return it[p[0]];}).filter(function(v){return v!=null;});
-  if(vs.length<CFG.confl) return null;
-  var up=0,dn=0;
-  vs.forEach(function(v){ if(v>=CFG.obNear)up++; else if(v<=CFG.osNear)dn++; });
-  if(up>=CFG.confl) return "ob";
-  if(dn>=CFG.confl) return "os";
-  return null;
+/* ============ yardımcılar ============ */
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const n1 = v => (v == null || isNaN(v) ? "—" : (+v).toFixed(1));
+const n2 = v => (v == null || isNaN(v) ? "—" : (+v).toFixed(2));
+const sgn = v => (v == null ? "—" : (v > 0 ? "+" : "") + (+v).toFixed(1));
+const live = ok => ok ?? "—";
+async function J(url) {
+  const r = await fetch(url + (url.includes("?") ? "&" : "?") + "v=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
 }
-function extreme(it){return TF.some(function(p){var b=band(it[p[0]]);return b==="ob2"||b==="os2";});}
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2800); }
+function band(v) {
+  if (v == null) return "na";
+  if (v >= 70) return "ob2"; if (v >= 65) return "ob1";
+  if (v <= 30) return "os2"; if (v <= 35) return "os1"; return "mid";
+}
+const bandColor = b => b === "ob2" ? "var(--ob-hard)" : b === "ob1" ? "var(--ob-near)"
+  : b === "os2" ? "var(--os-hard)" : b === "os1" ? "var(--os-near)" : "var(--mid)";
+const side = it => {
+  const os = it.score?.os ?? 0, ob = it.score?.ob ?? 0;
+  return os === 0 && ob === 0 ? null : (os >= ob ? "os" : "ob");
+};
+const fmtDate = s => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "2-digit" }); };
+const fmtTime = s => { const d = new Date(s); return isNaN(d) ? "—" : d.toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
 
-function render(){
-  var tb=$("#tbody"); tb.innerHTML="";
-  var list=DATA.items.slice().sort(function(a,b){
-    var aa=!!alarmOf(a),ba=!!alarmOf(b); if(aa!==ba)return aa?-1:1;
-    var ax=extreme(a),bx=extreme(b); if(ax!==bx)return ax?-1:1;
-    return 0;
-  });
-  var shown=list.filter(function(i){
-    if(CFG.filter==="alarm")return !!alarmOf(i);
-    if(CFG.filter==="extreme")return extreme(i);
-    return true;
-  });
-  if(!shown.length){
-    var tr=el("tr"),td=el("td");td.colSpan=7;
-    td.appendChild(el("div","empty",DATA.items.length?"Bu filtrede sonuç yok.":"Veri bekleniyor — ilk tarama henüz çalışmamış olabilir."));
-    tr.appendChild(td);tb.appendChild(tr);renderAlarms();return;
+/* ============ yükleme ============ */
+async function load() {
+  $("#btnRefresh").disabled = true;
+  try {
+    S.data = await J("data.json");
+    try { S.meta = await J("data/meta.json"); } catch { S.meta = null; }
+    $("#fP").textContent = S.data.period ?? 14;
+    const d = new Date(S.data.updated);
+    const age = Math.round((Date.now() - d.getTime()) / 60000);
+    const errs = S.data.meta?.errors?.length ?? 0;
+    $("#status").textContent = `${S.data.items.length} enstrüman · son tarama ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
+      + (age > 95 ? ` (${Math.round(age / 60)} sa önce)` : "") + (errs ? ` · ${errs} hata` : "");
+    renderTabs(); render(); checkNew();
+  } catch (e) {
+    $("#status").textContent = "veri okunamadı: " + e.message;
+    $("#view").innerHTML = "";
+    $("#view").appendChild(el("div", "empty", "Veri dosyası okunamadı. Tarama henüz çalışmamış olabilir."));
   }
-  shown.forEach(function(it){
-    var al=alarmOf(it);
-    var tr=el("tr","row");tr.dataset.id=it.id;
-    var tdn=el("td","nm"),w=el("div","nmwrap"),t=el("div","t");
-    t.textContent=it.name;
-    if(it.proxy){var g=el("span","tagx","ETF");t.appendChild(g);}
-    w.appendChild(t);
-    w.appendChild(el("div","s",it.err?"hata: "+it.err:it.sym));
-    tdn.appendChild(w);tr.appendChild(tdn);
+  $("#btnRefresh").disabled = false;
+}
 
-    TF.forEach(function(p){
-      var v=it[p[0]],b=band(v),td=el("td","cell");
-      var val=el("div","val"+(v==null?" dim":""));
-      val.textContent=fmt(v);
-      if(b==="ob2"||b==="ob1")val.appendChild(el("span","g","▲"));
-      if(b==="os2"||b==="os1")val.appendChild(el("span","g","▼"));
-      td.appendChild(val);
-      var m=el("div","meter");
-      if(v!=null){
-        var f=el("i"),lo=Math.min(50,v),hi=Math.max(50,v);
-        f.style.left=lo+"%";f.style.width=Math.max(2,hi-lo)+"%";f.style.background=col(b);
-        m.appendChild(f);var u=el("u");u.style.left="50%";m.appendChild(u);
-      }
-      td.appendChild(m);td.title=it.name+" "+p[1]+": "+fmt(v);
+/* ============ sekmeler ============ */
+function counts() {
+  const it = S.data?.items ?? [];
+  return {
+    all: it.length,
+    alarm: it.filter(i => (i.alarmLabels?.length ?? 0) > 0).length,
+    ext: it.filter(i => (i.badges?.length ?? 0) > 0).length,
+    div: it.reduce((a, i) => a + (i.divergences?.length ?? 0), 0),
+    bt: it.filter(i => (i.activeHist?.length ?? 0) > 0).length
+  };
+}
+function renderTabs() {
+  const c = counts(), box = $("#tabs"); box.innerHTML = "";
+  for (const t of TABS) {
+    const b = el("button", null, t.t);
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(S.tab === t.k));
+    if (c[t.k]) b.appendChild(el("span", "cnt", String(c[t.k])));
+    b.onclick = () => { S.tab = t.k; renderTabs(); render(); window.scrollTo(0, 0); };
+    box.appendChild(b);
+  }
+}
+
+/* ============ liste ============ */
+function rowEl(it) {
+  const sd = side(it);
+  const r = el("div", "row" + (it.alarmLabels?.length && sd ? " " + sd : ""));
+  r.onclick = () => openDetail(it.id);
+
+  const r1 = el("div", "r1");
+  r1.appendChild(el("span", "nm", it.name));
+  if (it.proxy) r1.appendChild(el("span", "tagx", "ETF"));
+  if (it.stale) r1.appendChild(el("span", "tagx", "ESKİ"));
+  r1.appendChild(el("span", "sp"));
+  if (it.last != null) r1.appendChild(el("span", "px", n2(it.last) + (it.dayChange != null ? `  ${sgn(it.dayChange)}%` : "")));
+  if (sd && it.score) {
+    const sc = sd === "os" ? it.score.os : it.score.ob;
+    const cl = sd === "os" ? it.score.osClass : it.score.obClass;
+    const chip = el("span", "chip " + (sc >= 40 ? sd : "n"), `${sd === "os" ? "▼" : "▲"} ${n1(sc)}`);
+    chip.title = `${sd === "os" ? "Aşırı satım" : "Aşırı alım"} skoru · ${cl}` + (it.score.complete ? "" : ` · eksik veri (%${it.score.coverage})`);
+    r1.appendChild(chip);
+  }
+  r.appendChild(r1);
+
+  const g = el("div", "tfgrid");
+  for (const [k, lab] of TF) {
+    const v = it.rsi?.[k], b = band(v);
+    const c = el("div", "tf" + (v == null ? " na" : ""));
+    c.appendChild(el("div", "lb", lab));
+    const vl = el("div", "vl", n1(v));
+    if (b === "ob2" || b === "ob1") vl.appendChild(el("span", "ar", "▲"));
+    if (b === "os2" || b === "os1") vl.appendChild(el("span", "ar", "▼"));
+    c.appendChild(vl);
+    const dv = it.chg?.h1?.[TF.findIndex(x => x[0] === k)];
+    const dl = el("div", "dl " + (dv == null ? "fl" : dv > 0.05 ? "up" : dv < -0.05 ? "dn" : "fl"),
+      dv == null ? "" : (dv > 0 ? "↑" : dv < 0 ? "↓" : "·") + " " + sgn(dv));
+    c.appendChild(dl);
+    const m = el("div", "mtr");
+    if (v != null) {
+      const f = el("i"), lo = Math.min(50, v), hi = Math.max(50, v);
+      f.style.left = lo + "%"; f.style.width = Math.max(2, hi - lo) + "%"; f.style.background = bandColor(b);
+      m.appendChild(f); m.appendChild(el("u"));
+    }
+    c.appendChild(m);
+    g.appendChild(c);
+  }
+  r.appendChild(g);
+
+  if (it.badges?.length) {
+    const bb = el("div", "badges");
+    for (const b of it.badges) bb.appendChild(el("span", "bdg " + b.tone, b.label));
+    r.appendChild(bb);
+  }
+  if (it.score && !it.score.complete && !it.stale) {
+    const miss = (it.score.missing || []).map(m => TF.find(t => t[0] === m)?.[1] ?? m).join(", ");
+    r.appendChild(el("div", "hint", `Eksik zaman dilimi: ${miss} — skor kalan dilimlerle hesaplandı (%${it.score.coverage} kapsam).`));
+  }
+  if (it.err) r.appendChild(el("div", "hint", "⚠ " + it.err + " — son başarılı değerler gösteriliyor."));
+  return r;
+}
+
+function render() {
+  const v = $("#view"); v.innerHTML = "";
+  const items = S.data?.items ?? [];
+  if (!items.length) { v.appendChild(el("div", "empty", "Veri bekleniyor.")); return; }
+  if (S.tab === "all")   return void v.appendChild(listOf(items));
+  if (S.tab === "alarm") return renderAlarm(v);
+  if (S.tab === "ext")   return renderExt(v);
+  if (S.tab === "div")   return renderDiv(v);
+  if (S.tab === "bt")    return renderBt(v);
+}
+function listOf(items) { const l = el("div", "list"); for (const i of items) l.appendChild(rowEl(i)); return l; }
+
+function renderAlarm(v) {
+  const act = S.data.items.filter(i => i.alarmLabels?.length);
+  if (!act.length) v.appendChild(el("div", "empty", "Şu anda açık alarm yok."));
+  else {
+    v.appendChild(el("div", "sechead", "Açık alarmlar"));
+    const l = el("div", "list");
+    for (const i of act) {
+      const r = rowEl(i);
+      const ul = el("ul", "rules");
+      for (const a of i.alarmLabels) ul.appendChild(el("li", null, a.text));
+      r.appendChild(ul);
+      l.appendChild(r);
+    }
+    v.appendChild(l);
+  }
+  const log = S.data.log ?? [];
+  v.appendChild(el("div", "sechead", "Alarm geçmişi"));
+  if (!log.length) v.appendChild(el("div", "empty", "Henüz kayıt yok."));
+  else {
+    const box = el("div", "log");
+    for (const r of log.slice(0, 60)) {
+      const d = el("div");
+      d.textContent = `${fmtTime(r.t)}  ${r.name}  ${r.dir === "asiri_alim" ? "▲" : "▼"}  ${(r.rules || []).join(" / ") || r.vals || ""}`;
+      box.appendChild(d);
+    }
+    v.appendChild(box);
+  }
+}
+
+function renderExt(v) {
+  const act = S.data.items.filter(i => i.badges?.length || i.conditions?.length);
+  if (!act.length) return void v.appendChild(el("div", "empty", "Ekstrem koşul sağlayan enstrüman yok."));
+  v.appendChild(el("div", "note", "Sıralama ekstrem skoruna göredir. Koşullar RSI uçluğunu tarif eder, işlem sinyali değildir."));
+  const l = el("div", "list");
+  for (const i of act) {
+    const r = rowEl(i);
+    if (i.conditions?.length) {
+      const ul = el("ul", "rules");
+      for (const c of i.conditions) ul.appendChild(el("li", null, c.text));
+      if (i.historical?.extreme) ul.appendChild(el("li", null, i.historical.label));
+      r.appendChild(ul);
+    }
+    l.appendChild(r);
+  }
+  v.appendChild(l);
+}
+
+const DIV_TR = { regular_bullish: "Pozitif (regular bullish)", hidden_bullish: "Gizli pozitif (hidden bullish)",
+                 regular_bearish: "Negatif (regular bearish)", hidden_bearish: "Gizli negatif (hidden bearish)" };
+function renderDiv(v) {
+  const rows = [];
+  for (const i of S.data.items) for (const d of (i.divergences ?? [])) rows.push({ i, d });
+  if (!rows.length) return void v.appendChild(el("div", "empty", "Uyumsuzluk bulunamadı."));
+  const conf = rows.filter(r => r.d.confirmed), unconf = rows.filter(r => !r.d.confirmed);
+  const sec = (title, arr, note) => {
+    if (!arr.length) return;
+    v.appendChild(el("div", "sechead", title));
+    if (note) v.appendChild(el("div", "note", note));
+    const l = el("div", "list");
+    for (const { i, d } of arr) {
+      const r = el("div", "row " + (d.dir === "bull" ? "os" : "ob"));
+      r.onclick = () => openDetail(i.id);
+      const r1 = el("div", "r1");
+      r1.appendChild(el("span", "nm", i.name));
+      r1.appendChild(el("span", "tagx", d.tfLabel));
+      r1.appendChild(el("span", "sp"));
+      r1.appendChild(el("span", "chip " + (d.dir === "bull" ? "os" : "ob"), DIV_TR[d.type]?.split(" ")[0] ?? d.type));
+      r.appendChild(r1);
+      const t = el("div", "hint");
+      t.textContent = `${DIV_TR[d.type] ?? d.type} · ${fmtDate(d.d1)} → ${fmtDate(d.d2)} · `
+        + `fiyat ${n2(d.p1)} → ${n2(d.p2)} · RSI ${n1(d.r1)} → ${n1(d.r2)} · `
+        + (d.confirmed ? `doğrulandı ${fmtDate(d.confirmDate)}` : `onay bekliyor (${d.confirmPending} bar)`);
+      r.appendChild(t);
+      l.appendChild(r);
+    }
+    v.appendChild(l);
+  };
+  sec("Onaylanmış uyumsuzluklar", conf);
+  sec("Onay bekleyenler", unconf, "Son pivot henüz yeterli sağ bar ile doğrulanmadı; bu sinyaller değişebilir (repaint riski).");
+}
+
+function renderBt(v) {
+  const act = S.data.items.filter(i => i.activeHist?.length);
+  v.appendChild(el("div", "note", "Burada, enstrümanın BUGÜN sağladığı tarihsel koşullar listelenir. "
+    + "Testler yalnız günlük, haftalık ve aylık RSI ile yapılır — saatlik ve 4 saatlik geçmiş veri yoktur. "
+    + "Geçmiş sonuçlar gelecek getiri vaadi değildir."));
+  if (!act.length) return void v.appendChild(el("div", "empty", "Bugün tarihsel test koşulu sağlayan enstrüman yok."));
+  const l = el("div", "list");
+  for (const i of act) {
+    const r = el("div", "row " + (i.activeHist[0].side === "ob" ? "ob" : "os"));
+    r.onclick = () => openDetail(i.id, "bt");
+    const r1 = el("div", "r1");
+    r1.appendChild(el("span", "nm", i.name));
+    r1.appendChild(el("span", "sp"));
+    r1.appendChild(el("span", "chip n", `${i.activeHist.length} koşul`));
+    r.appendChild(r1);
+    const ul = el("ul", "rules");
+    for (const c of i.activeHist) ul.appendChild(el("li", null, c.label));
+    r.appendChild(ul);
+    l.appendChild(r);
+  }
+  v.appendChild(l);
+}
+
+/* ============ detay ekranı ============ */
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+async function openDetail(id, jump) {
+  const it = S.data.items.find(x => x.id === id);
+  if (!it) return;
+  S.detail = id;
+  const box = $("#detailBody");
+  box.innerHTML = "";
+
+  /* başlık */
+  const h = el("div", "dhead");
+  const r = el("div", "r");
+  const back = el("button", "iconbtn", "‹"); back.setAttribute("aria-label", "Geri");
+  back.onclick = closeDetail; r.appendChild(back);
+  const tt = el("div"); tt.style.flex = "1"; tt.style.minWidth = "0";
+  const h2 = el("h2", null, it.name);
+  if (it.proxy) h2.appendChild(el("span", "tagx", "ETF"));
+  tt.appendChild(h2);
+  tt.appendChild(el("div", "meta", `${it.sym} · ${it.p === "bn" ? "Binance" : "Twelve Data"} · ${fmtTime(S.data.updated)}`));
+  r.appendChild(tt);
+  h.appendChild(r);
+  box.appendChild(h);
+
+  if (it.proxy) box.appendChild(el("div", "note",
+    "Bu enstrüman için CFD verisi yerine aynı piyasayı izleyen bir ETF kullanılır. RSI değerleri çok yakındır ama birebir aynı değildir."));
+  if (it.err) box.appendChild(el("div", "note", "⚠ Son tarama hata verdi: " + it.err + " — görülen değerler son başarılı taramadan."));
+
+  /* özet */
+  const st = el("div", "stats");
+  const stat = (k, v, s) => { const b = el("div", "stat"); b.appendChild(el("div", "k", k)); b.appendChild(el("div", "v", v)); if (s) b.appendChild(el("div", "s", s)); return b; };
+  st.appendChild(stat("Fiyat", n2(it.last), it.dayChange != null ? `günlük ${sgn(it.dayChange)}%` : "günlük değişim yok"));
+  st.appendChild(stat("Dönüş durumu", it.reversal?.label ?? "—", it.reversal?.side === "ob" ? "aşırı alım tarafı" : it.reversal?.side === "os" ? "aşırı satım tarafı" : ""));
+  st.appendChild(stat("Aşırı satım skoru", n1(it.score?.os), it.score?.osClass ?? ""));
+  st.appendChild(stat("Aşırı alım skoru", n1(it.score?.ob), it.score?.obClass ?? ""));
+  box.appendChild(st);
+  if (it.score && !it.score.complete)
+    box.appendChild(el("div", "note", `Eksik zaman dilimi var (kapsam %${it.score.coverage}); skor kalan dilimlerle hesaplandı ve "Ekstrem" sınıfı verilmedi.`));
+  if (it.reversal?.reasons?.length) {
+    const c = el("div", "card"); c.appendChild(el("h3", null, "Dönüş durumu hangi kurallarla oluştu"));
+    const ul = el("ul", "rules"); for (const x of it.reversal.reasons) ul.appendChild(el("li", null, x));
+    c.appendChild(ul); box.appendChild(c);
+  }
+
+  /* zaman dilimi tablosu */
+  const c1 = el("div", "card");
+  c1.appendChild(el("h3", null, "Zaman dilimleri"));
+  const sc = el("div", "scroller"), tb = el("table", "tbl");
+  tb.innerHTML = `<thead><tr><th>TF</th><th>RSI</th><th>Kapanmış</th><th>Δ1s</th><th>Δ4s</th><th>Δ24s</th><th>Δ7g</th><th>Yüzdelik</th><th>Seri</th></tr></thead>`;
+  const tbody = el("tbody");
+  TF.forEach(([k, lab], idx) => {
+    const tr = el("tr");
+    const cells = [
+      lab, n1(it.rsi?.[k]), n1(it.rsiClosed?.[k]),
+      it.chg?.h1 ? sgn(it.chg.h1[idx]) : "—",
+      it.chg?.h4 ? sgn(it.chg.h4[idx]) : "—",
+      it.chg?.d24 ? sgn(it.chg.d24[idx]) : "—",
+      it.chg?.d7 ? sgn(it.chg.d7[idx]) : "—",
+      it.pct?.[k] != null ? "%" + n1(it.pct[k]) : (k === "h1" || k === "h4" ? "—" : "—"),
+      it.streak?.[k] ? it.streak[k] + " bar" : "—"
+    ];
+    cells.forEach((v, i) => {
+      const td = el("td", null, v);
+      if (i >= 3 && i <= 6 && v !== "—") td.className = parseFloat(v) > 0 ? "pos" : parseFloat(v) < 0 ? "neg" : "";
       tr.appendChild(td);
     });
-    var tds=el("td","st");
-    if(al){var d=el("span","dot");d.style.background=al==="ob"?"var(--ob-hard)":"var(--os-hard)";tds.appendChild(d);}
-    else if(it.err){var e2=el("span","dot");e2.style.background="var(--warn)";tds.appendChild(e2);}
-    tr.appendChild(tds);
-    tb.appendChild(tr);
-    if(openRow===it.id)tb.appendChild(detail(it));
+    if (it.rsi?.[k] == null) tr.style.opacity = ".5";
+    tbody.appendChild(tr);
   });
-  renderAlarms();
-}
-function detail(it){
-  var tr=el("tr","det"),td=el("td");td.colSpan=7;
-  var box=el("div","detin");
-  TF.forEach(function(p){
-    var v=it[p[0]],b=band(v),row=el("div","drow");
-    row.appendChild(el("div","lbl",p[1]));
-    var bar=el("div","dbar");
-    if(v!=null){
-      var f=el("i"),lo=Math.min(50,v),hi=Math.max(50,v);
-      f.style.left=lo+"%";f.style.width=Math.max(1.5,hi-lo)+"%";f.style.background=col(b);
-      bar.appendChild(f);
-      [CFG.osHard,CFG.osNear,50,CFG.obNear,CFG.obHard].forEach(function(x){
-        var u=el("u");u.style.left=x+"%";bar.appendChild(u);});
-    }
-    row.appendChild(bar);
-    row.appendChild(el("div","num",fmt(v)));
-    box.appendChild(row);
-  });
-  var meta=el("div","dmeta");
-  if(it.err)meta.appendChild(el("span","err","⚠ "+it.err));
-  else meta.textContent=it.sym+" · "+(it.p==="bn"?"Binance":"Twelve Data")+(it.last!=null?" · son kapanış "+it.last:"");
-  box.appendChild(meta);
-  td.appendChild(box);tr.appendChild(td);return tr;
-}
-function renderAlarms(){
-  var box=$("#alarmBox"),list=$("#alarmList");list.innerHTML="";
-  var any=DATA.items.filter(function(i){return alarmOf(i);});
-  if(!any.length){box.style.display="none";return;}
-  box.style.display="block";
-  any.forEach(function(it){
-    var dir=alarmOf(it),c=el("div","acard"+(dir==="os"?" os":""));
-    c.appendChild(el("div","nm",it.name));
-    c.appendChild(el("div","tag",TF.map(function(p){return p[1]+" "+fmt(it[p[0]]);}).join("  ")));
-    c.appendChild(el("div","pill"+(dir==="os"?" os":""),dir==="ob"?"AŞIRI ALIM":"AŞIRI SATIM"));
-    c.onclick=function(){openRow=openRow===it.id?null:it.id;render();};
-    list.appendChild(c);
-  });
-}
-function renderLog(){
-  var L=$("#log");L.innerHTML="";
-  var g=(DATA.log||[]);
-  if(!g.length){L.appendChild(el("div",null,"— kayıt yok —"));return;}
-  g.slice(0,50).forEach(function(r){
-    var d=new Date(r.t);
-    L.appendChild(el("div",null,d.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})
-      +"  "+r.name+"  "+(r.dir==="asiri_alim"?"▲ aşırı alım":"▼ aşırı satım")+"  ·  "+r.vals));
-  });
-}
-function beep(){
-  if(!CFG.sound)return;
-  try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-    var a=new C(),o=a.createOscillator(),g=a.createGain();
-    o.type="sine";o.frequency.value=880;o.connect(g);g.connect(a.destination);
-    g.gain.setValueAtTime(.0001,a.currentTime);
-    g.gain.exponentialRampToValueAtTime(.18,a.currentTime+.02);
-    g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.42);
-    o.start();o.stop(a.currentTime+.45);}catch(e){}
-}
-function checkNew(){
-  var fired=[];
-  DATA.items.forEach(function(it){
-    var now=alarmOf(it),was=PREV[it.id]||null;
-    if(now&&now!==was)fired.push({name:it.name,dir:now});
-    PREV[it.id]=now;
-  });
-  LS.set("prev",PREV);
-  if(fired.length){
-    beep();
-    var txt=fired.map(function(f){return f.name+" "+(f.dir==="ob"?"aşırı alım":"aşırı satım");}).join(", ");
-    toast("🔔 "+txt);
-    if(CFG.notif&&"Notification" in window&&Notification.permission==="granted"){
-      try{new Notification(fired.length===1?fired[0].name+" — "+(fired[0].dir==="ob"?"AŞIRI ALIM":"AŞIRI SATIM")
-        :fired.length+" enstrümanda RSI alarmı",{body:txt,tag:"rsi-"+Date.now()});}catch(e){}
-    }
-  }
-}
-async function load(){
-  $("#btnRefresh").disabled=true;
-  try{
-    var r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    DATA=await r.json();
-    if(DATA.rule&&DATA.rule.period)$("#fPeriod").textContent=DATA.rule.period;
-    var d=new Date(DATA.updated);
-    var age=Math.round((Date.now()-d.getTime())/60000);
-    $("#status").textContent=DATA.items.length+" enstrüman · son tarama "
-      +d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})
-      +(age>90?" ("+Math.round(age/60)+" sa önce)":"");
-    render();renderLog();checkNew();
-  }catch(e){
-    $("#status").textContent="veri okunamadı: "+e.message;
-    render();
-  }
-  $("#btnRefresh").disabled=false;
-}
-function bindNum(sel,k){var e=$(sel);e.value=CFG[k];
-  e.onchange=function(){var v=parseFloat(e.value);if(!isFinite(v))return;CFG[k]=v;LS.set(k,v);render();};}
+  tb.appendChild(tbody); sc.appendChild(tb); c1.appendChild(sc);
+  c1.appendChild(el("div", "hint", "RSI = oluşmakta olan mum dahil (MT5 ile aynı). Kapanmış = yalnız kapanmış mumlar. "
+    + "Yüzdelik yalnız günlük/haftalık/aylık için tarihsel dağılımdan hesaplanır."));
+  if (it.enteredAt?.d1) c1.appendChild(el("div", "hint", `Günlük aşırı satım/alım bölgesine giriş: ${fmtDate(it.enteredAt.d1)} · ${it.streak.d1} bar`));
+  box.appendChild(c1);
 
-document.documentElement.setAttribute("data-theme",CFG.theme);
-$("#btnTheme").onclick=function(){CFG.theme=CFG.theme==="dark"?"light":"dark";
-  document.documentElement.setAttribute("data-theme",CFG.theme);LS.set("theme",CFG.theme);};
-$("#btnRefresh").onclick=load;
-$("#btnSettings").onclick=function(){renderLog();$("#sheet").classList.add("open");};
-Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){
-  b.onclick=function(){$("#sheet").classList.remove("open");};});
-$("#segFilter").onclick=function(e){
-  var b=e.target.closest("button");if(!b)return;CFG.filter=b.dataset.f;
-  Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b));});
-  render();};
-$("#tbody").onclick=function(e){
-  var tr=e.target.closest("tr.row");if(!tr)return;
-  openRow=openRow===tr.dataset.id?null:tr.dataset.id;render();};
-bindNum("#obNear","obNear");bindNum("#obHard","obHard");bindNum("#osNear","osNear");bindNum("#osHard","osHard");
-var cs=$("#confl");cs.value=CFG.confl;cs.onchange=function(){CFG.confl=parseInt(cs.value,10);LS.set("confl",CFG.confl);render();};
-var sd=$("#sound");sd.checked=CFG.sound;sd.onchange=function(){CFG.sound=sd.checked;LS.set("sound",CFG.sound);};
-var nt=$("#notif");nt.checked=CFG.notif;
-nt.onchange=function(){
-  if(nt.checked&&"Notification" in window){
-    Notification.requestPermission().then(function(p){
-      if(p!=="granted"){nt.checked=false;CFG.notif=false;LS.set("notif",false);toast("Bildirim izni verilmedi");}
-      else{CFG.notif=true;LS.set("notif",true);toast("Bildirimler açık");}});
-  }else{CFG.notif=nt.checked;LS.set("notif",CFG.notif);}
+  /* grafik */
+  const c2 = el("div", "card");
+  c2.appendChild(el("h3", null, "Fiyat ve RSI"));
+  const bar = el("div", "chartbar");
+  for (const [lbl, nBars] of [["3A", 65], ["1Y", 250], ["5Y", 1250], ["Tümü", 99999]]) {
+    const b = el("button", "mini", lbl);
+    b.setAttribute("aria-pressed", String(S.chartRange === nBars));
+    b.onclick = () => { S.chartRange = nBars; LS.set("chartRange", nBars); openDetail(id); };
+    bar.appendChild(b);
+  }
+  const dv = el("button", "mini", "Uyumsuzluk çizgileri");
+  dv.setAttribute("aria-pressed", String(S.showDiv));
+  dv.onclick = () => { S.showDiv = !S.showDiv; LS.set("showDiv", S.showDiv); openDetail(id); };
+  bar.appendChild(dv);
+  c2.appendChild(bar);
+  const cdiv = el("div"); cdiv.id = "chart"; c2.appendChild(cdiv);
+  const rdiv = el("div"); rdiv.id = "rsichart"; c2.appendChild(rdiv);
+  c2.appendChild(el("div", "hint", "Günlük mumlar ve günlük RSI. Uyumsuzluk çizgileri yalnız günlük zaman dilimi içindir."));
+  box.appendChild(c2);
+
+  /* diğer bölümler yer tutucu */
+  const cPct = el("div", "card"); cPct.appendChild(el("h3", null, "Tarihsel RSI yüzdeliği")); cPct.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cPct);
+  const cBt  = el("div", "card"); cBt.id = "secBt"; cBt.appendChild(el("h3", null, "Tarihsel backtest")); cBt.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cBt);
+  const cSim = el("div", "card"); cSim.appendChild(el("h3", null, "Benzer tarihsel senaryolar")); cSim.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cSim);
+  const cRisk = el("div", "card"); box.appendChild(cRisk);
+
+  $("#detail").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("#detail").querySelector(".scroll").scrollTop = 0;
+
+  drawChart(it, cdiv, rdiv).catch(() => {
+    cdiv.innerHTML = ""; rdiv.innerHTML = "";
+    cdiv.style.height = "auto"; rdiv.style.height = "0";
+    cdiv.appendChild(el("div", "hint", "Grafik kütüphanesi yüklenemedi (ağ engeli olabilir). Diğer bölümler çalışmaya devam eder."));
+  });
+  fillPct(it, cPct);
+  const btData = await fillBt(it, cBt);
+  fillSim(it, cSim);
+  fillRisk(it, cRisk, btData);
+  if (jump === "bt") setTimeout(() => cBt.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+}
+function closeDetail() { $("#detail").classList.remove("open"); document.body.style.overflow = ""; S.detail = null; }
+
+/* ---- grafik ---- */
+async function ensureCharts() {
+  if (window.LightweightCharts) return true;
+  return new Promise(res => {
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
+    s.onload = () => res(true); s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+}
+async function drawChart(it, cdiv, rdiv) {
+  let ch = S.cache.chart[it.id];
+  if (!ch) { ch = await J(`data/chart/${it.id}.json`); S.cache.chart[it.id] = ch; }
+  if (!await ensureCharts()) throw new Error("cdn");
+  const LC = window.LightweightCharts;
+  const line = cssv("--line"), ink2 = cssv("--ink-2");
+  const common = {
+    layout: { background: { color: "transparent" }, textColor: ink2, fontSize: 10,
+              fontFamily: "ui-monospace, Menlo, monospace" },
+    grid: { vertLines: { color: line }, horzLines: { color: line } },
+    rightPriceScale: { borderColor: line },
+    timeScale: { borderColor: line, timeVisible: false },
+    crosshair: { mode: 0, vertLine: { color: ink2, width: 1, style: 2 }, horzLine: { color: ink2, width: 1, style: 2 } },
+    handleScale: { axisPressedMouseMove: false }
+  };
+  cdiv.innerHTML = ""; rdiv.innerHTML = "";
+  const price = LC.createChart(cdiv, { ...common, height: 260 });
+  const rsiC  = LC.createChart(rdiv, { ...common, height: 110 });
+  const cs = price.addCandlestickSeries({
+    upColor: cssv("--good"), downColor: cssv("--ob-hard"),
+    borderUpColor: cssv("--good"), borderDownColor: cssv("--ob-hard"),
+    wickUpColor: cssv("--good"), wickDownColor: cssv("--ob-hard")
+  });
+  const bars = ch.bars.map(b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }));
+  cs.setData(bars);
+  const rs = rsiC.addLineSeries({ color: cssv("--os-hard"), lineWidth: 2, priceLineVisible: false });
+  rs.setData(ch.bars.map((b, i) => ({ time: b[0], value: ch.rsi[i] })).filter(p => p.value != null));
+  for (const lvl of [30, 50, 70])
+    rs.createPriceLine({ price: lvl, color: lvl === 50 ? cssv("--mid") : cssv("--ink-3"), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "" });
+
+  if (S.showDiv) {
+    const dates = new Set(ch.bars.map(b => b[0]));
+    for (const d of (it.divergences ?? []).filter(x => x.tf === "d1")) {
+      if (!dates.has(d.d1) || !dates.has(d.d2)) continue;
+      const col = d.dir === "bull" ? cssv("--os-hard") : cssv("--ob-hard");
+      price.addLineSeries({ color: col, lineWidth: 2, lineStyle: d.confirmed ? 0 : 2, priceLineVisible: false, lastValueVisible: false })
+        .setData([{ time: d.d1, value: d.p1 }, { time: d.d2, value: d.p2 }]);
+      rsiC.addLineSeries({ color: col, lineWidth: 2, lineStyle: d.confirmed ? 0 : 2, priceLineVisible: false, lastValueVisible: false })
+        .setData([{ time: d.d1, value: d.r1 }, { time: d.d2, value: d.r2 }]);
+    }
+  }
+  const from = Math.max(0, bars.length - S.chartRange);
+  price.timeScale().setVisibleLogicalRange({ from, to: bars.length + 2 });
+  const sync = (a, b) => a.timeScale().subscribeVisibleLogicalRangeChange(rg => { if (rg) b.timeScale().setVisibleLogicalRange(rg); });
+  sync(price, rsiC); sync(rsiC, price);
+  const fit = () => { price.applyOptions({ width: cdiv.clientWidth }); rsiC.applyOptions({ width: rdiv.clientWidth }); };
+  fit(); window.addEventListener("resize", fit, { passive: true });
+}
+
+/* ---- tarihsel yüzdelik ---- */
+async function fillPct(it, card) {
+  let pc;
+  try { pc = S.cache.pc[it.id] ??= await J(`data/percentiles/${it.id}.json`); }
+  catch { card.lastChild.textContent = "Tarihsel dağılım henüz üretilmedi (günlük analiz işi çalışınca gelir)."; return; }
+  card.innerHTML = ""; card.appendChild(el("h3", null, "Tarihsel RSI yüzdeliği"));
+  for (const [k, lab] of [["d1", "Günlük"], ["w1", "Haftalık"], ["mn", "Aylık"]]) {
+    const t = pc.tf?.[k]; if (!t) continue;
+    const cur = it.rsiClosed?.[k], p = it.pct?.[k] ?? t.pct;
+    const b = el("div"); b.style.marginBottom = "11px";
+    b.appendChild(el("div", null, `${lab} RSI: ${n1(cur)}`)).style.fontWeight = "650";
+    if (p != null) {
+      const line = el("div", "hint");
+      line.textContent = `Tarihsel yüzdelik: %${n1(p)} — geçmiş verilerin %${n1(100 - p)}'inden daha ${cur <= 50 ? "düşük" : "yüksek"}.`;
+      b.appendChild(line);
+    }
+    const bits = [];
+    bits.push(`tarihsel aralık ${n1(t.min)} – ${n1(t.max)}`);
+    if (t.y1) bits.push(`1 yıl ${n1(t.y1.min)} – ${n1(t.y1.max)}`);
+    if (t.y5) bits.push(`5 yıl ${n1(t.y5.min)} – ${n1(t.y5.max)}`);
+    if (t.y10) bits.push(`10 yıl ${n1(t.y10.min)} – ${n1(t.y10.max)}`);
+    b.appendChild(el("div", "hint", bits.join(" · ")));
+    const more = [];
+    if (it.lastSeen?.[k]) more.push(`bu seviye en son ${fmtDate(it.lastSeen[k])}`);
+    if (it.streak?.[k]) more.push(`${it.streak[k]} bardır uçta`);
+    more.push(`${t.n} bar · ${t.from} → ${t.to}`);
+    b.appendChild(el("div", "hint", more.join(" · ")));
+    card.appendChild(b);
+  }
+  if (it.historical?.extreme) card.appendChild(el("div", "note", "Tarihsel Ekstrem: " + it.historical.label));
+}
+
+/* ---- backtest ---- */
+async function fillBt(it, card) {
+  let bt;
+  try { bt = S.cache.bt[it.id] ??= await J(`data/backtest/${it.id}.json`); }
+  catch { card.lastChild.textContent = "Backtest henüz üretilmedi (haftalık analiz işi çalışınca gelir)."; return null; }
+  card.innerHTML = ""; card.appendChild(el("h3", null, "Tarihsel backtest"));
+  card.appendChild(el("div", "hint", `Veri aralığı ${bt.coverage.from} → ${bt.coverage.to} · ${bt.coverage.bars} bar · ${bt.coverage.years} yıl`));
+  card.appendChild(el("div", "note", bt.note));
+  const active = it.activeHist ?? [];
+  if (!active.length) { card.appendChild(el("div", "hint", "Bugün sağlanan tarihsel koşul yok.")); return bt; }
+  for (const a of active) {
+    const c = bt.conditions?.[a.key];
+    const wrap = el("div"); wrap.style.marginTop = "12px";
+    const ttl = el("div"); ttl.style.fontWeight = "650"; ttl.style.fontSize = "12.5px";
+    ttl.textContent = a.label;
+    wrap.appendChild(ttl);
+    if (!c || !c.events) { wrap.appendChild(el("div", "hint", "Geçmişte bu koşulun bağımsız örneği bulunamadı.")); card.appendChild(wrap); continue; }
+    wrap.appendChild(el("div", "hint", `${c.events} bağımsız olay · ${c.firstDate} → ${c.lastDate}`
+      + (c.overlapPct > 0 ? ` · olayların %${c.overlapPct}'i 90 gün içinde örtüşüyor (istatistikler bağımsız değil)` : "")));
+    if (c.events < 10) wrap.appendChild(el("div", "note", "⚠ Örneklem çok küçük (10'dan az) — bu sayılar güvenilir değil."));
+    else if (c.events < 25) wrap.appendChild(el("div", "note", "⚠ Sınırlı örneklem (25'ten az) — temkinli yorumlayın."));
+    const sc2 = el("div", "scroller"), t = el("table", "tbl");
+    t.innerHTML = `<thead><tr><th>Ufuk</th><th>n</th><th>Poz%</th><th>Ort</th><th>Medyan</th><th>En iyi</th><th>En kötü</th><th>MAE</th><th>MAE med</th><th>MAE %90</th><th>MAE %95</th><th>MFE</th><th>İlk+</th><th>Toparl.</th><th>Koşulsuz ort</th></tr></thead>`;
+    const tb2 = el("tbody");
+    for (const h of bt.horizons) {
+      const s = c.stats?.[h]; const base = bt.baseline?.[h];
+      const tr = el("tr");
+      const put = (v, cls) => { const td = el("td", cls || "", v); tr.appendChild(td); };
+      put(h + "g");
+      if (!s) { const td = el("td", null, "veri yok"); td.colSpan = 14; td.style.color = "var(--ink-3)"; tr.appendChild(td); tb2.appendChild(tr); continue; }
+      put(s.n); put("%" + n1(s.pos));
+      put(n2(s.avg) + "%", s.avg > 0 ? "pos" : s.avg < 0 ? "neg" : "");
+      put(n2(s.med) + "%", s.med > 0 ? "pos" : s.med < 0 ? "neg" : "");
+      put(n2(s.max) + "%", "pos"); put(n2(s.min) + "%", "neg");
+      put(n2(s.mae) + "%", "neg"); put(n2(s.maeMed) + "%", "neg");
+      put(n2(s.maeP90) + "%", "neg"); put(n2(s.maeP95) + "%", "neg");
+      put(n2(s.mfe) + "%", "pos");
+      put(s.firstPosMed != null ? s.firstPosMed + "g" : "—");
+      put(s.recoveryMed != null ? s.recoveryMed + "g" : "—");
+      put(base ? n2(base.avg) + "%" : "—");
+      tb2.appendChild(tr);
+    }
+    t.appendChild(tb2); sc2.appendChild(t); wrap.appendChild(sc2);
+    card.appendChild(wrap);
+  }
+  card.appendChild(el("div", "hint", "MAE = girişten sonraki en büyük ters hareket, MFE = en büyük olumlu hareket. "
+    + "Giriş, sinyalden sonraki ilk işlem barının açılışıdır. Spread, swap ve komisyon dahil değildir."));
+  return bt;
+}
+
+/* ---- benzer senaryolar ---- */
+async function fillSim(it, card) {
+  let sim;
+  try { sim = S.cache.sim[it.id] ??= await J(`data/similarity/${it.id}.json`); }
+  catch { card.lastChild.textContent = "Benzerlik analizi henüz üretilmedi."; return; }
+  card.innerHTML = ""; card.appendChild(el("h3", null, "Benzer tarihsel senaryolar"));
+  card.appendChild(el("div", "hint", `Referans ${sim.ref.date} · 1G ${n1(sim.ref.rsi.d1)} · 1H ${n1(sim.ref.rsi.w1)} · 1A ${n1(sim.ref.rsi.mn)}`));
+  card.appendChild(el("div", "note", sim.note));
+  if (!sim.events?.length) { card.appendChild(el("div", "hint", "Benzer olay bulunamadı.")); return; }
+  const sc3 = el("div", "scroller"), t = el("table", "tbl");
+  t.innerHTML = `<thead><tr><th>Tarih</th><th>Fiyat</th><th>1G</th><th>1H</th><th>1A</th><th>Benzerlik</th><th>7g</th><th>30g</th><th>90g</th><th>MAE</th><th>MFE</th></tr></thead>`;
+  const tb3 = el("tbody");
+  for (const e of sim.events) {
+    const tr = el("tr");
+    const put = (v, cls) => tr.appendChild(el("td", cls || "", v));
+    put(fmtDate(e.date)); put(n2(e.price)); put(n1(e.rsi.d1)); put(n1(e.rsi.w1)); put(n1(e.rsi.mn));
+    put(n1(e.sim));
+    for (const k of ["r7", "r30", "r90"]) put(e[k] == null ? "—" : n2(e[k]) + "%", e[k] > 0 ? "pos" : e[k] < 0 ? "neg" : "");
+    put(e.mae == null ? "—" : n2(e.mae) + "%", "neg");
+    put(e.mfe == null ? "—" : n2(e.mfe) + "%", "pos");
+    tb3.appendChild(tr);
+  }
+  t.appendChild(tb3); sc3.appendChild(t); card.appendChild(sc3);
+  card.appendChild(el("div", "hint", "Saatlik ve 4 saatlik RSI geçmişi bulunmadığı için benzerlik üç zaman dilimiyle ölçülür. "
+    + "Benzerlik skoru yükselme ihtimali değildir."));
+}
+
+/* ---- kaldıraç ve risk simülatörü ---- */
+function fillRisk(it, card, bt) {
+  card.innerHTML = "";
+  card.appendChild(el("h3", null, "Kaldıraç ve risk simülatörü"));
+  card.appendChild(el("div", "note",
+    "Broker sözleşme özellikleri varsayılmaz — kontrat büyüklüğü, pip adımı ve stop-out yüzdesini kendi hesabından gir. "
+    + "Eksik girdi varsa stop-out fiyatı hesaplanmaz. Burada emir açılmaz, yalnız hesap yapılır."));
+  const saved = LS.get("risk." + it.id, {});
+  const F = [
+    ["balance", "Bakiye", "1000"], ["credit", "Kredi / bonus", "0"],
+    ["lots", "Lot", "0.10"], ["entry", "Giriş fiyatı", String(it.last ?? "")],
+    ["price", "Güncel fiyat", String(it.last ?? "")], ["leverage", "Kaldıraç (ör. 100)", ""],
+    ["margin", "Kullanılan teminat (varsa)", ""], ["contract", "Kontrat büyüklüğü", ""],
+    ["stopOut", "Stop-out %", "50"], ["pipSize", "Pip / tick adımı", ""]
+  ];
+  const frm = el("div", "frm");
+  const inputs = {};
+  for (const [k, lab, def] of F) {
+    const f = el("div", "fld");
+    f.appendChild(el("label", null, lab));
+    const i = el("input"); i.type = "text"; i.inputMode = "decimal";
+    i.value = saved[k] ?? def ?? "";
+    i.placeholder = lab;
+    inputs[k] = i; f.appendChild(i); frm.appendChild(f);
+  }
+  const fd = el("div", "fld");
+  fd.appendChild(el("label", null, "Yön"));
+  const sel = el("select");
+  for (const [v, t] of [["buy", "Alış (long)"], ["sell", "Satış (short)"]]) {
+    const o = el("option", null, t); o.value = v; sel.appendChild(o);
+  }
+  sel.value = saved.dir ?? "buy"; inputs.dir = sel; fd.appendChild(sel); frm.appendChild(fd);
+  card.appendChild(frm);
+
+  const out = el("div"); out.style.marginTop = "12px"; card.appendChild(out);
+
+  const recalc = () => {
+    const v = {}; for (const k in inputs) v[k] = inputs[k].value;
+    LS.set("risk." + it.id, v);
+    const res = riskCompute(v);
+    out.innerHTML = "";
+    const kv = (k, val) => { const d = el("div", "kv"); d.appendChild(el("span", "k", k)); d.appendChild(el("span", "v", val)); out.appendChild(d); };
+    kv("Pozisyon (birim)", res.units == null ? "—" : res.units.toLocaleString("tr-TR"));
+    kv("Nominal değer", res.notional == null ? "—" : res.notional.toLocaleString("tr-TR"));
+    kv("Pip / tick başına", res.pipValue == null ? "—" : res.pipValue.toLocaleString("tr-TR"));
+    kv("Açık kâr / zarar", res.pnl == null ? "—" : res.pnl.toLocaleString("tr-TR"));
+    kv("Equity", res.equity == null ? "—" : res.equity.toLocaleString("tr-TR"));
+    kv("Kullanılan teminat", res.margin == null ? "—" : res.margin.toLocaleString("tr-TR"));
+    kv("Free margin", res.freeMargin == null ? "—" : res.freeMargin.toLocaleString("tr-TR"));
+    kv("Margin level", res.marginLevel == null ? "—" : "%" + res.marginLevel);
+    kv("Tahmini stop-out fiyatı", res.stopOutPrice == null ? "hesaplanamıyor" : String(res.stopOutPrice));
+    kv("Stop-out'a mesafe", res.stopOutPct == null ? "—" : `%${res.stopOutPct}` + (res.stopOutPips != null ? ` · ${res.stopOutPips} pip` : ""));
+    if (res.missing.length)
+      out.appendChild(el("div", "note", "Eksik girdi: " + res.missing.join(", ") + ". Stop-out fiyatı için bunlar gerekli."));
+    if (res.scenarios.length) {
+      const t = el("table", "tbl"); t.style.marginTop = "8px";
+      t.innerHTML = `<thead><tr><th>Ters hareket</th><th>Fiyat</th><th>Equity</th><th>Margin level</th><th>Durum</th></tr></thead>`;
+      const tb = el("tbody");
+      for (const s of res.scenarios) {
+        const tr = el("tr");
+        tr.appendChild(el("td", null, "%" + s.move));
+        tr.appendChild(el("td", null, String(s.price)));
+        tr.appendChild(el("td", s.equity < 0 ? "neg" : "", s.equity.toLocaleString("tr-TR")));
+        tr.appendChild(el("td", null, s.marginLevel == null ? "—" : "%" + s.marginLevel));
+        tr.appendChild(el("td", s.stopOut ? "neg" : "pos", s.stopOut ? "stop-out" : "ayakta"));
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb); out.appendChild(t);
+    }
+    // tarihsel MAE karşılaştırması
+    const act = (it.activeHist ?? [])[0];
+    const maes = act && bt?.conditions?.[act.key]?.stats?.["90"]?.maes;
+    if (res.stopOutPct != null && maes?.length) {
+      const cmp = compareWithHistory(res.stopOutPct, maes);
+      if (cmp) out.appendChild(el("div", "note",
+        `"${act.label}" koşulunun geçmişteki ${cmp.total} olayının ${cmp.worse} tanesinde (%${cmp.pct}) fiyat, `
+        + `toparlanmadan önce mevcut stop-out mesafenden (%${res.stopOutPct}) daha fazla ters hareket etmiş. `
+        + `90 günlük pencere, spread ve swap hariç.`));
+    } else if (res.stopOutPct != null) {
+      out.appendChild(el("div", "hint", "Tarihsel MAE karşılaştırması için bu enstrümanda bugün sağlanan bir koşul ve backtest verisi gerekiyor."));
+    }
+  };
+  for (const k in inputs) inputs[k].addEventListener("input", recalc);
+  sel.addEventListener("change", recalc);
+  recalc();
+}
+
+/* ============ bildirim ============ */
+function beep() {
+  if (!S.sound) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const a = new C(), o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(.0001, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.18, a.currentTime + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .42);
+    o.start(); o.stop(a.currentTime + .45);
+  } catch {}
+}
+function checkNew() {
+  const firstVisit = Object.keys(S.seen).length === 0;
+  const fresh = [];
+  for (const i of S.data.items ?? []) {
+    const keys = i.alarms ?? [];
+    const seen = S.seen[i.id] ?? [];
+    const neu = keys.filter(k => !seen.includes(k));
+    if (neu.length) fresh.push({ name: i.name, labels: (i.alarmLabels ?? []).filter(l => neu.includes(l.key)).map(l => l.text) });
+    S.seen[i.id] = keys;
+  }
+  LS.set("seen", S.seen);
+  if (!fresh.length || firstVisit) return;
+  beep();
+  const txt = fresh.map(f => `${f.name}: ${f.labels.join(", ")}`).join(" · ");
+  toast("🔔 " + (fresh.length === 1 ? txt : `${fresh.length} enstrümanda yeni alarm`));
+  if (S.notif && "Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(fresh.length === 1 ? fresh[0].name + " — RSI alarmı" : `${fresh.length} enstrümanda RSI alarmı`,
+        { body: txt.slice(0, 300), tag: "rsi-" + Date.now() });
+    } catch {}
+  }
+}
+
+/* ============ ayarlar ============ */
+function fillSettings() {
+  const cov = $("#coverage"); cov.innerHTML = "";
+  const m = S.meta?.instruments;
+  if (!m) cov.appendChild(el("div", null, "Geçmiş veri özeti yok — tarihsel veri işi henüz çalışmamış."));
+  else for (const [id, v] of Object.entries(m)) {
+    const d = el("div");
+    d.textContent = v.error ? `${v.name}  ⚠ ${v.error}`
+      : `${(v.name || id).padEnd(11)} ${String(v.count).padStart(5)} bar  ${v.from} → ${v.to}  (${v.years} yıl)${v.proxy ? "  ETF" : ""}`;
+    cov.appendChild(d);
+  }
+  const L = $("#log"); L.innerHTML = "";
+  const log = S.data?.log ?? [];
+  if (!log.length) L.appendChild(el("div", null, "— kayıt yok —"));
+  else for (const r of log.slice(0, 50)) {
+    const d = el("div");
+    d.textContent = `${fmtTime(r.t)}  ${r.name}  ${r.dir === "asiri_alim" ? "▲" : "▼"}  ${(r.rules || []).join(" / ") || r.vals || ""}`;
+    L.appendChild(d);
+  }
+}
+
+/* ============ başlangıç ============ */
+document.documentElement.setAttribute("data-theme", S.theme);
+$("#btnTheme").onclick = () => {
+  S.theme = S.theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", S.theme); LS.set("theme", S.theme);
+  if (S.detail) openDetail(S.detail);
 };
+$("#btnRefresh").onclick = load;
+$("#btnSettings").onclick = () => { fillSettings(); $("#settings").classList.add("open"); };
+for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => $("#settings").classList.remove("open");
+const optN = $("#optNotif"), optS = $("#optSound");
+optN.checked = S.notif; optS.checked = S.sound;
+optN.onchange = () => {
+  if (optN.checked && "Notification" in window) {
+    Notification.requestPermission().then(p => {
+      if (p !== "granted") { optN.checked = false; S.notif = false; toast("Bildirim izni verilmedi"); }
+      else { S.notif = true; toast("Bildirimler açık"); }
+      LS.set("notif", S.notif);
+    });
+  } else { S.notif = optN.checked; LS.set("notif", S.notif); }
+};
+optS.onchange = () => { S.sound = optS.checked; LS.set("sound", S.sound); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (S.detail) closeDetail(); else $("#settings").classList.remove("open"); } });
+window.addEventListener("popstate", () => { if (S.detail) closeDetail(); });
+
 load();
-setInterval(load,5*60*1000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
-})();
+setInterval(load, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
 </body>
 </html>
