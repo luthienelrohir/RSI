@@ -546,6 +546,9 @@ async function openDetail(id, jump) {
   const cProf = el("div", "card"); cProf.appendChild(el("h3", null, "Giriş riski profili"));
   cProf.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cProf);
 
+  /* seviyeler */
+  const cLv = el("div", "card"); box.appendChild(cLv); fillLevels(it, cLv);
+
   /* zaman dilimi tablosu */
   const c1 = el("div", "card");
   c1.appendChild(el("h3", null, "Zaman dilimleri"));
@@ -767,6 +770,86 @@ async function fillBt(it, card) {
   card.appendChild(el("div", "hint", "MAE = girişten sonraki en büyük ters hareket, MFE = en büyük olumlu hareket. "
     + "Giriş, sinyalden sonraki ilk işlem barının açılışıdır. Spread, swap ve komisyon dahil değildir."));
   return bt;
+}
+
+/* ---- RSI hedef fiyatları ve yapısal seviyeler ---- */
+const TGT = [20, 30, 40, 50, 60, 70, 80];
+function fillLevels(it, card) {
+  card.innerHTML = ""; card.appendChild(el("h3", null, "Seviyeler"));
+  if (!it.levels) { card.appendChild(el("div", "hint", "Seviye verisi yok.")); return; }
+  card.appendChild(el("div", "note",
+    "Bunlar tahmin değil: Wilder formülünün tersten çözümü. "
+    + "Her hücre, oluşmakta olan mum o fiyattan KAPANIRSA o zaman diliminin RSI'ının ne olacağını gösterir. "
+    + "Mum içi hareket saymaz ve mum ilerledikçe seviyeler kayar."));
+  const cur = it.last;
+  const sc = el("div", "scroller"), t = el("table", "tbl");
+  t.innerHTML = `<thead><tr><th>TF</th><th>RSI</th>` + TGT.map(x => `<th>${x}</th>`).join("") + `</tr></thead>`;
+  const tb = el("tbody");
+  for (const [k, lab] of TF) {
+    const lv = it.levels[k]; if (!lv) continue;
+    const tr = el("tr");
+    tr.appendChild(el("td", null, lab));
+    tr.appendChild(el("td", null, n1(it.rsi?.[k])));
+    for (const x of TGT) {
+      const v = lv[x];
+      const td = el("td", null, v == null ? "—" : String(v));
+      if (v != null && cur != null) td.className = v > cur ? "pos" : v < cur ? "neg" : "";
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb); sc.appendChild(t); card.appendChild(sc);
+  card.appendChild(el("div", "hint",
+    `Güncel fiyat ${cur}. Yeşil = oraya ulaşmak için fiyatın yükselmesi gerekir, kırmızı = düşmesi gerekir.`));
+
+  // yapısal seviyeler
+  const pl = it.pivotLv;
+  if (pl && Object.values(pl).some(v => v && (v.high || v.low))) {
+    card.appendChild(el("div", "sechead", "Son onaylı pivotlar"));
+    const sc2 = el("div", "scroller"), t2 = el("table", "tbl");
+    t2.innerHTML = `<thead><tr><th>TF</th><th>Tepe</th><th>Tarih</th><th>Dip</th><th>Tarih</th></tr></thead>`;
+    const tb2 = el("tbody");
+    for (const [k, lab] of TF) {
+      const v = pl[k]; if (!v || (!v.high && !v.low)) continue;
+      const tr = el("tr");
+      tr.appendChild(el("td", null, lab));
+      tr.appendChild(el("td", "neg", v.high ? String(v.high.px) : "—"));
+      tr.appendChild(el("td", null, v.high ? fmtDate(v.high.date) : "—"));
+      tr.appendChild(el("td", "pos", v.low ? String(v.low.px) : "—"));
+      tr.appendChild(el("td", null, v.low ? fmtDate(v.low.date) : "—"));
+      tb2.appendChild(tr);
+    }
+    t2.appendChild(tb2); sc2.appendChild(t2); card.appendChild(sc2);
+    card.appendChild(el("div", "hint",
+      "Pivot = solunda ve sağında belirlenen sayıda bardan daha uç olan bar. Sağ barlar gerektiği için son "
+      + `${S.data?.pivots?.right ?? 5} bar henüz onaylanmamıştır.`));
+  }
+  // tarihsel hareket bandı
+  const act = (it.activeHist ?? [])[0];
+  const bt = S.cache.bt[it.id];
+  const pr = act && bt?.conditions?.[act.key]?.profile;
+  if (pr && cur != null) {
+    card.appendChild(el("div", "sechead", "Geçmiş olayların hareket bandı"));
+    card.appendChild(el("div", "hint", `"${act.label}" koşulunun ${pr.n} geçmiş olayında, girişten sonraki ${pr.peak} gün içinde:`));
+    const band = (lbl, pct) => {
+      if (pct == null) return;
+      const px = cur * (1 + pct / 100);
+      const d = el("div", "kv");
+      d.appendChild(el("span", "k", lbl));
+      d.appendChild(el("span", "v", `${n2(pct)}%  →  ${roundPxJs(px)}`));
+      card.appendChild(d);
+    };
+    band("Tipik ters hareket (medyan)", pr.maeMed);
+    band("Kötü senaryo (%90 dilim)", pr.maeP90);
+    band("Medyan getiri", pr.peakMed);
+    card.appendChild(el("div", "hint",
+      "Bunlar hedef değil, geçmiş dağılımın bugünkü fiyata uygulanmış hâli. Gelecekte aynı aralığın tekrarlanacağını göstermez."));
+  }
+}
+function roundPxJs(v) {
+  const a = Math.abs(v);
+  const d = a < 10 ? 5 : a < 100 ? 3 : a < 100000 ? 2 : 1;
+  return Math.round(v * 10 ** d) / 10 ** d;
 }
 
 /* ---- giriş riski profili ---- */

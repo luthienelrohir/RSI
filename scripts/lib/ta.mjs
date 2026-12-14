@@ -116,6 +116,46 @@ export function detectDivergences(bars, rsi, opt = {}) {
   return [...seen.values()];
 }
 
+/** Son KAPANMIŞ bardan sonraki Wilder durumu. */
+export function wilderState(closes, period = 14) {
+  if (!closes || closes.length < period + 1) return null;
+  let g = 0, l = 0;
+  for (let i = 1; i <= period; i++) { const d = closes[i] - closes[i - 1]; if (d >= 0) g += d; else l -= d; }
+  let ag = g / period, al = l / period;
+  for (let i = period + 1; i < closes.length; i++) {
+    const d = closes[i] - closes[i - 1];
+    ag = (ag * (period - 1) + (d > 0 ? d : 0)) / period;
+    al = (al * (period - 1) + (d < 0 ? -d : 0)) / period;
+  }
+  return { ag, al, last: closes[closes.length - 1] };
+}
+
+/** Bir sonraki barın kapanışı hangi fiyat olursa RSI tam olarak `target` olur.
+ *  Tahmin değildir: Wilder formülünün tersten çözümüdür.
+ *  Dönüş null ise o seviye tek barda ulaşılamaz. */
+export function priceForRsi(closes, period = 14, target = 30) {
+  const st = wilderState(closes, period);
+  if (!st || target <= 0 || target >= 100) return null;
+  const { ag, al, last } = st;
+  const k = period - 1;
+  // yukarı senaryo: kapanış yükselirse
+  const dUp = k * (al * target / (100 - target) - ag);
+  if (dUp >= 0) return last + dUp;
+  // aşağı senaryo: kapanış düşerse
+  const dDn = k * (ag * (100 - target) / target - al);
+  if (dDn >= 0) return Math.max(0, last - dDn);
+  return null;
+}
+
+/** Fiyat ölçeğine göre anlamlı yuvarlama. */
+export function roundPx(v) {
+  if (v == null || !isFinite(v)) return null;
+  const a = Math.abs(v);
+  const d = a < 10 ? 5 : a < 100 ? 3 : a < 1000 ? 2 : a < 100000 ? 2 : 1;
+  const f = 10 ** d;
+  return Math.round(v * f) / f;
+}
+
 export const round1 = v => (v == null || !isFinite(v) ? null : Math.round(v * 10) / 10);
 export const round2 = v => (v == null || !isFinite(v) ? null : Math.round(v * 100) / 100);
 

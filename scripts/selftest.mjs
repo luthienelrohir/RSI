@@ -1,5 +1,5 @@
 /* Birim testleri: node scripts/selftest.mjs */
-import { rsiSeries, rsiLast, findPivots, detectDivergences, percentileOf } from "./lib/ta.mjs";
+import { rsiSeries, rsiLast, findPivots, detectDivergences, percentileOf, priceForRsi, wilderState, roundPx } from "./lib/ta.mjs";
 import { rollupHours, rollupCalendar, asOfRsi, WilderRSI, synthesizeDailyFromHourly, mergeDaily, weekKey, DAY } from "./lib/tf.mjs";
 import { mtfScore, points, classify, extremeFlags, reversalState } from "./lib/score.mjs";
 import { findEvents, forwardStats, baseline, percentiles, similarity, CONDITIONS, conditionProfile, macroSupport } from "./lib/backtest.mjs";
@@ -32,6 +32,24 @@ ok("artımlı ve toplu RSI aynı", near(last, cs[cs.length - 1], 1e-9));
 // simetri: ayna seri 100 - RSI vermeli
 const mirror = classic.map(v => 200 - v);
 ok("ayna seri simetrisi", near(rsiLast(mirror) + rsiLast(classic), 100, 1e-6));
+
+/* ---------- RSI → fiyat tersine çözüm ---------- */
+head("RSI hedef fiyatı (tersine çözüm)");
+for (const target of [20, 30, 40, 50, 60, 70, 80]) {
+  const px = priceForRsi(classic, 14, target);
+  if (px == null) { ok(`RSI ${target} için fiyat`, false, "null"); continue; }
+  const check = rsiLast([...classic, px], 14);
+  ok(`RSI ${target} hedefi doğrulandı (fiyat ${px.toFixed(3)} → RSI ${check.toFixed(2)})`, near(check, target, 0.01));
+}
+ok("yükselen seride 50 hedefi mevcut fiyatın altında",
+   priceForRsi(up, 14, 50) < up[up.length - 1]);
+ok("düşen seride 50 hedefi mevcut fiyatın üstünde",
+   priceForRsi(dn, 14, 50) > dn[dn.length - 1]);
+ok("geçersiz hedef null döner", priceForRsi(classic, 14, 0) === null && priceForRsi(classic, 14, 100) === null);
+ok("kısa seri null döner", priceForRsi([1, 2, 3], 14, 30) === null);
+ok("fiyat negatif olamaz", priceForRsi([100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 9, 8, 7, 6, 5], 14, 5) >= 0);
+ok("Wilder durumu tutarlı", (() => { const st = wilderState(classic, 14); return st.last === classic[classic.length - 1] && st.ag >= 0 && st.al >= 0; })());
+ok("fiyat yuvarlama ölçeğe uyar", roundPx(1.071234567) === 1.07123 && roundPx(3598.1234) === 3598.12 && roundPx(46439.456) === 46439.46);
 
 /* ---------- Zaman dilimleri ---------- */
 head("Zaman dilimi dönüşümleri");

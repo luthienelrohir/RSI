@@ -7,7 +7,7 @@ import { hourly as fetchHourly, daily as fetchDaily, creditReport } from "./lib/
 import { readHistory, readJson, writeJson, paths, ROOT } from "./lib/store.mjs";
 import { rollupHours, rollupCalendar, synthesizeDailyFromHourly, mergeDaily,
          dropForming, DAY, ymd, dayKey } from "./lib/tf.mjs";
-import { rsiSeries, rsiLast, detectDivergences, round1, round2 } from "./lib/ta.mjs";
+import { rsiSeries, rsiLast, detectDivergences, findPivots, priceForRsi, roundPx, round1, round2 } from "./lib/ta.mjs";
 import { mtfScore, extremeFlags, badges, reversalState, extremeRank, TF_LABEL, FLAG_TEXT } from "./lib/score.mjs";
 import { evaluate, formatTelegram, RULES } from "./alarms.mjs";
 import { CONDITIONS, macroSupport } from "./lib/backtest.mjs";
@@ -85,6 +85,30 @@ for (const it of list) {
       mn: round1(rsiLast(closes(moC), PERIOD))
     };
 
+    // --- RSI hedef fiyatları ve yapısal seviyeler ---
+    // Kapanmış barların durumundan, OLUŞMAKTA OLAN barın kapanışı hangi fiyatta
+    // olursa RSI'ın o seviyeye geleceği hesaplanır. Tahmin değil, formülün tersi.
+    const TARGETS = [20, 30, 40, 50, 60, 70, 80];
+    const closedByTf = { h1: h1c, h4: h4c, d1: dayC, w1: wkC, mn: moC };
+    const allByTf    = { h1: h1bars, h4: h4bars, d1: dailyBars, w1: wkBars, mn: moBars };
+    const levels = {}, pivotLv = {};
+    for (const tf of ["h1", "h4", "d1", "w1", "mn"]) {
+      const cl = closedByTf[tf].map(b => b.close);
+      const lv = {};
+      for (const t of TARGETS) { const px = priceForRsi(cl, PERIOD, t); if (px != null) lv[t] = roundPx(px); }
+      levels[tf] = Object.keys(lv).length ? lv : null;
+      const bars = allByTf[tf];
+      const cfg = DIV_CFG[tf];
+      if (bars.length > cfg.left + cfg.right + 4) {
+        const pv = findPivots(bars.map(b => b.high), bars.map(b => b.low), cfg.left, cfg.right);
+        const hi = pv.highs[pv.highs.length - 1], lo = pv.lows[pv.lows.length - 1];
+        pivotLv[tf] = {
+          high: hi ? { px: roundPx(hi.v), date: ymd(bars[hi.i].t) } : null,
+          low:  lo ? { px: roundPx(lo.v), date: ymd(bars[lo.i].t) } : null
+        };
+      } else pivotLv[tf] = null;
+    }
+
     // --- uyumsuzluklar (her zaman dilimi) ---
     const divergences = [];
     for (const [tf, bars] of [["h1", h1bars], ["h4", h4bars], ["d1", dailyBars], ["w1", wkBars], ["mn", moBars]]) {
@@ -94,7 +118,7 @@ for (const it of list) {
       for (const d of detectDivergences(bars, rs, cfg))
         divergences.push({ tf, tfLabel: TF_LABEL[tf], ...d,
           d1: ymd(d.t1), d2: ymd(d.t2), confirmDate: ymd(d.confirmT),
-          p1: round2(d.p1), p2: round2(d.p2) });
+          p1: roundPx(d.p1), p2: roundPx(d.p2) });
     }
 
     // --- dönüş durumu (kapanmış günlük barlar) ---
@@ -184,7 +208,7 @@ for (const it of list) {
       },
       flags, conditions, activeHist, macro, badges: bdg, divergences, reversal, historical, pct,
       streak, enteredAt, lastSeen,
-      last: round2(lastClose), dayChange,
+      last: roundPx(lastClose), dayChange, levels, pivotLv,
       source: dsource,
       bars: { h1: h1bars.length, d1: dailyBars.length, w1: wkBars.length, mn: moBars.length },
       histFrom: hist?.from ?? null, histTo: hist?.to ?? null
