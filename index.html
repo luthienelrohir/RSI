@@ -618,6 +618,7 @@ async function openDetail(id, jump) {
   fillPct(it, cPct);
   const btData = await fillBt(it, cBt);
   fillProfile(it, cProf, btData);
+  fillLevels(it, cLv, btData);
   fillSim(it, cSim);
   fillRisk(it, cRisk, btData);
   if (jump === "bt") setTimeout(() => cBt.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
@@ -774,7 +775,7 @@ async function fillBt(it, card) {
 
 /* ---- RSI hedef fiyatları ve yapısal seviyeler ---- */
 const TGT = [20, 30, 40, 50, 60, 70, 80];
-function fillLevels(it, card) {
+function fillLevels(it, card, btIn) {
   card.innerHTML = ""; card.appendChild(el("h3", null, "Seviyeler"));
   if (!it.levels) { card.appendChild(el("div", "hint", "Seviye verisi yok.")); return; }
   card.appendChild(el("div", "note",
@@ -826,7 +827,7 @@ function fillLevels(it, card) {
   }
   // tarihsel hareket bandı
   const act = (it.activeHist ?? [])[0];
-  const bt = S.cache.bt[it.id];
+  const bt = btIn ?? S.cache.bt[it.id];
   const pr = act && bt?.conditions?.[act.key]?.profile;
   if (pr && cur != null) {
     card.appendChild(el("div", "sechead", "Geçmiş olayların hareket bandı"));
