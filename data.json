@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T22:17:25.636Z",
+ "updated": "2026-12-14T22:20:28.785Z",
  "period": 14,
  "rule": {
   "period": 14,
@@ -20,11 +20,13 @@
    "sym": "EUR/USD",
    "p": "td",
    "proxy": false,
+   "pip": 0.0001,
+   "unit": "pip",
    "rsi": {
-    "h1": 25.3,
-    "h4": 27.6,
-    "d1": 28.6,
-    "w1": 20.6,
+    "h1": 26.3,
+    "h4": 28,
+    "d1": 28.7,
+    "w1": 20.7,
     "mn": 38.6
    },
    "rsiClosed": {
@@ -92,6 +94,22 @@
      "label": "Haftalık RSI < 25"
     }
    ],
+   "macro": {
+    "os": {
+     "weekly": true,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "kısmi",
+     "text": "haftalık uçta, aylık değil"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 40.9 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "os4",
@@ -276,12 +294,14 @@
    "sym": "AUD/USD",
    "p": "td",
    "proxy": false,
+   "pip": 0.0001,
+   "unit": "pip",
    "rsi": {
-    "h1": 21.5,
-    "h4": 21.8,
+    "h1": 22.4,
+    "h4": 22,
     "d1": 21.5,
     "w1": 24.7,
-    "mn": 42.5
+    "mn": 42.6
    },
    "rsiClosed": {
     "h1": 20.5,
@@ -358,6 +378,22 @@
      "label": "3 dilimin 2'sinde RSI < 30"
     }
    ],
+   "macro": {
+    "os": {
+     "weekly": true,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "kısmi",
+     "text": "haftalık uçta, aylık değil"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 45.6 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "os4",
@@ -493,9 +529,11 @@
    "sym": "GBP/USD",
    "p": "td",
    "proxy": false,
+   "pip": 0.0001,
+   "unit": "pip",
    "rsi": {
-    "h1": 29.7,
-    "h4": 23.2,
+    "h1": 30,
+    "h4": 23.3,
     "d1": 26,
     "w1": 29.4,
     "mn": 44
@@ -521,7 +559,7 @@
    "flags": {
     "os": {
      "all5": false,
-     "four5": true,
+     "four5": false,
      "three25": false,
      "macro": false,
      "w25": false,
@@ -541,20 +579,25 @@
     },
     "available": 5
    },
-   "conditions": [
-    {
-     "side": "os",
-     "key": "four5",
-     "text": "4/5 zaman diliminde RSI < 30"
-    }
-   ],
+   "conditions": [],
    "activeHist": [],
-   "badges": [
-    {
-     "key": "os4",
-     "label": "4/5 Aşırı Satım",
-     "tone": "os"
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 46.9 ile ortalarda — makro destek yok"
     },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 46.9 ile ortalarda — makro destek yok"
+    }
+   },
+   "badges": [
     {
      "key": "divp",
      "label": "Pozitif Uyumsuzluk",
@@ -664,7 +707,6 @@
    },
    "alarms": [
     "os3",
-    "os4",
     "divpos"
    ],
    "alarmLabels": [
@@ -672,11 +714,6 @@
      "key": "os3",
      "side": "os",
      "text": "3/5 zaman diliminde aşırı satım"
-    },
-    {
-     "key": "os4",
-     "side": "os",
-     "text": "4/5 zaman diliminde aşırı satım"
     },
     {
      "key": "divpos",
@@ -693,10 +730,12 @@
    "sym": "BTCUSDT",
    "p": "bn",
    "proxy": false,
+   "pip": 1,
+   "unit": "$",
    "rsi": {
-    "h1": 33.6,
-    "h4": 38.2,
-    "d1": 30.1,
+    "h1": 35.1,
+    "h4": 38.9,
+    "d1": 30.3,
     "w1": 27.2,
     "mn": 38.1
    },
@@ -708,7 +747,7 @@
     "mn": 42.7
    },
    "score": {
-    "os": 47,
+    "os": 46,
     "ob": 0,
     "coverage": 100,
     "complete": true,
@@ -749,6 +788,22 @@
      "label": "Haftalık RSI < 30"
     }
    ],
+   "macro": {
+    "os": {
+     "weekly": true,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "kısmi",
+     "text": "haftalık uçta, aylık değil"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 42.7 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -848,8 +903,8 @@
     "w1": "2026-03-02",
     "mn": "2026-11-01"
    },
-   "last": 46303.45,
-   "dayChange": -2.73,
+   "last": 46401.05,
+   "dayChange": -2.52,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -890,12 +945,14 @@
    "sym": "ETHUSDT",
    "p": "bn",
    "proxy": false,
+   "pip": 0.1,
+   "unit": "$",
    "rsi": {
-    "h1": 30.3,
-    "h4": 38.7,
-    "d1": 32.8,
-    "w1": 29.9,
-    "mn": 40.5
+    "h1": 31.3,
+    "h4": 39.3,
+    "d1": 33,
+    "w1": 30,
+    "mn": 40.6
    },
    "rsiClosed": {
     "h1": 31.6,
@@ -940,6 +997,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 42.4 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 42.4 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -1012,8 +1085,8 @@
     "w1": "2026-11-30",
     "mn": "2026-06-01"
    },
-   "last": 1421.26,
-   "dayChange": -3.31,
+   "last": 1424.03,
+   "dayChange": -3.12,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -1048,9 +1121,11 @@
    "sym": "USD/JPY",
    "p": "td",
    "proxy": false,
+   "pip": 0.01,
+   "unit": "pip",
    "rsi": {
-    "h1": 55.1,
-    "h4": 63.8,
+    "h1": 55.4,
+    "h4": 64,
     "d1": 70.2,
     "w1": 60,
     "mn": 60.2
@@ -1098,6 +1173,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 57.7 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 57.7 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divn",
@@ -1169,7 +1260,7 @@
     "mn": "2026-11-01"
    },
    "last": 161.76,
-   "dayChange": 0.24,
+   "dayChange": 0.25,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -1204,6 +1295,8 @@
    "sym": "SLV",
    "p": "td",
    "proxy": true,
+   "pip": null,
+   "unit": null,
    "rsi": {
     "h1": 31.1,
     "h4": 34.7,
@@ -1254,6 +1347,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 44.2 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 44.2 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -1397,11 +1506,13 @@
    "sym": "USD/CAD",
    "p": "td",
    "proxy": false,
+   "pip": 0.0001,
+   "unit": "pip",
    "rsi": {
-    "h1": 64.9,
-    "h4": 67.4,
-    "d1": 68,
-    "w1": 63.9,
+    "h1": 64.2,
+    "h4": 67,
+    "d1": 67.9,
+    "w1": 63.8,
     "mn": 59.1
    },
    "rsiClosed": {
@@ -1447,6 +1558,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 56.9 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 56.9 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -1565,7 +1692,7 @@
     "mn": "2026-09-01"
    },
    "last": 1.44,
-   "dayChange": 0.35,
+   "dayChange": 0.34,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -1606,6 +1733,8 @@
    "sym": "SPY",
    "p": "td",
    "proxy": true,
+   "pip": null,
+   "unit": null,
    "rsi": {
     "h1": 31.9,
     "h4": 32.8,
@@ -1656,6 +1785,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": false,
+     "level": "yok",
+     "text": "üst zaman dilimlerinde uç yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": false,
+     "level": "yok",
+     "text": "üst zaman dilimlerinde uç yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -1815,6 +1960,8 @@
    "sym": "DIA",
    "p": "td",
    "proxy": true,
+   "pip": null,
+   "unit": null,
    "rsi": {
     "h1": 26,
     "h4": 28.7,
@@ -1865,6 +2012,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": false,
+     "level": "yok",
+     "text": "üst zaman dilimlerinde uç yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": false,
+     "level": "yok",
+     "text": "üst zaman dilimlerinde uç yok"
+    }
+   },
    "badges": [
     {
      "key": "divn",
@@ -1969,9 +2132,11 @@
    "sym": "ZECUSDT",
    "p": "bn",
    "proxy": false,
+   "pip": 0.1,
+   "unit": "$",
    "rsi": {
     "h1": 18.9,
-    "h4": 29.6,
+    "h4": 29.5,
     "d1": 36.6,
     "w1": 43.1,
     "mn": 54.8
@@ -2019,6 +2184,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 59.9 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 59.9 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -2126,8 +2307,8 @@
     "w1": "2026-03-23",
     "mn": "2026-11-01"
    },
-   "last": 656.32,
-   "dayChange": -9.11,
+   "last": 656.23,
+   "dayChange": -9.12,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -2168,6 +2349,8 @@
    "sym": "EWG",
    "p": "td",
    "proxy": true,
+   "pip": null,
+   "unit": null,
    "rsi": {
     "h1": 31.3,
     "h4": 31.9,
@@ -2218,6 +2401,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 51.8 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 51.8 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -2369,11 +2568,13 @@
    "sym": "EUR/JPY",
    "p": "td",
    "proxy": false,
+   "pip": 0.01,
+   "unit": "pip",
    "rsi": {
-    "h1": 38.9,
-    "h4": 39,
-    "d1": 41.9,
-    "w1": 32.3,
+    "h1": 39.9,
+    "h4": 39.6,
+    "d1": 42.1,
+    "w1": 32.4,
     "mn": 49.4
    },
    "rsiClosed": {
@@ -2419,6 +2620,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 49.2 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 49.2 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -2479,8 +2696,8 @@
     "w1": "2026-12-07",
     "mn": "2020-10-01"
    },
-   "last": 173.78,
-   "dayChange": -0.11,
+   "last": 173.8,
+   "dayChange": -0.1,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -2507,6 +2724,8 @@
    "sym": "XAU/USD",
    "p": "td",
    "proxy": false,
+   "pip": 0.01,
+   "unit": "puan",
    "rsi": {
     "h1": 34.4,
     "h4": 32.5,
@@ -2557,6 +2776,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 48.3 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 48.3 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -2638,8 +2873,8 @@
     "w1": "2026-12-07",
     "mn": "2026-11-01"
    },
-   "last": 3665.84,
-   "dayChange": -1.69,
+   "last": 3665.75,
+   "dayChange": -1.7,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -2674,12 +2909,14 @@
    "sym": "GBP/JPY",
    "p": "td",
    "proxy": false,
+   "pip": 0.01,
+   "unit": "pip",
    "rsi": {
-    "h1": 38.7,
-    "h4": 30.6,
-    "d1": 41.2,
-    "w1": 42.4,
-    "mn": 55.5
+    "h1": 38.2,
+    "h4": 30.2,
+    "d1": 41.1,
+    "w1": 42.3,
+    "mn": 55.4
    },
    "rsiClosed": {
     "h1": 39.2,
@@ -2724,6 +2961,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 55.7 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 55.7 ile ortalarda — makro destek yok"
+    }
+   },
    "badges": [
     {
      "key": "divp",
@@ -2805,8 +3058,8 @@
     "w1": "2026-12-07",
     "mn": "2026-10-01"
    },
-   "last": 207.89,
-   "dayChange": -0.35,
+   "last": 207.87,
+   "dayChange": -0.36,
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
@@ -2841,6 +3094,8 @@
    "sym": "USO",
    "p": "td",
    "proxy": true,
+   "pip": null,
+   "unit": null,
    "rsi": {
     "h1": 35.2,
     "h4": 31.2,
@@ -2891,6 +3146,22 @@
    },
    "conditions": [],
    "activeHist": [],
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": false,
+     "level": "yok",
+     "text": "üst zaman dilimlerinde uç yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": false,
+     "level": "yok",
+     "text": "üst zaman dilimlerinde uç yok"
+    }
+   },
    "badges": [],
    "divergences": [],
    "reversal": {
@@ -2955,15 +3226,7 @@
   }
  ],
  "alarms": [],
- "fired": [
-  {
-   "name": "GBPUSD",
-   "side": "os",
-   "rules": [
-    "4/5 zaman diliminde aşırı satım"
-   ]
-  }
- ],
+ "fired": [],
  "alarmState": {
   "GOLD": {
    "divpos": 1797285855618
@@ -2990,7 +3253,6 @@
   },
   "GBPUSD": {
    "os3": 1797285855618,
-   "os4": 1797286645636,
    "divpos": 1797285855618
   },
   "USDJPY": {
@@ -3655,6 +3917,6 @@
   "errors": [],
   "usedHistory": 16,
   "usedLiveDaily": 0,
-  "analyticsUpdated": "2026-12-14T22:03:31.414Z"
+  "analyticsUpdated": "2026-12-14T22:19:22.760Z"
  }
 }
