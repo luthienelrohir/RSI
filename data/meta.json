@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T23:49:03.088Z",
+ "updated": "2026-12-16T14:51:21.912Z",
  "period": 14,
  "instruments": {
   "GOLD": {
@@ -18,8 +18,8 @@
    "proxy": true,
    "provider": "twelvedata",
    "from": "2007-01-31",
-   "to": "2026-12-15",
-   "count": 5001,
+   "to": "2026-12-16",
+   "count": 5002,
    "years": 19.9
   },
   "US500Cash": {
@@ -28,8 +28,8 @@
    "proxy": true,
    "provider": "twelvedata",
    "from": "2007-01-31",
-   "to": "2026-12-15",
-   "count": 5001,
+   "to": "2026-12-16",
+   "count": 5002,
    "years": 19.9
   },
   "US30Cash": {
@@ -38,8 +38,8 @@
    "proxy": true,
    "provider": "twelvedata",
    "from": "2007-01-31",
-   "to": "2026-12-15",
-   "count": 5001,
+   "to": "2026-12-16",
+   "count": 5002,
    "years": 19.9
   },
   "GER40Cash": {
@@ -48,8 +48,8 @@
    "proxy": true,
    "provider": "twelvedata",
    "from": "2007-01-31",
-   "to": "2026-12-15",
-   "count": 5001,
+   "to": "2026-12-16",
+   "count": 5002,
    "years": 19.9
   },
   "OILCash": {
@@ -58,8 +58,8 @@
    "proxy": true,
    "provider": "twelvedata",
    "from": "2007-01-31",
-   "to": "2026-12-15",
-   "count": 5001,
+   "to": "2026-12-16",
+   "count": 5002,
    "years": 19.9
   },
   "EURUSD": {
@@ -138,8 +138,8 @@
    "proxy": false,
    "provider": "binance",
    "from": "2017-08-17",
-   "to": "2026-12-15",
-   "count": 3408,
+   "to": "2026-12-16",
+   "count": 3409,
    "years": 9.3
   },
   "ZECUSD": {
@@ -148,8 +148,8 @@
    "proxy": false,
    "provider": "binance",
    "from": "2019-03-21",
-   "to": "2026-12-15",
-   "count": 2827,
+   "to": "2026-12-16",
+   "count": 2828,
    "years": 7.7
   },
   "ETHUSD": {
@@ -158,8 +158,8 @@
    "proxy": false,
    "provider": "binance",
    "from": "2017-08-17",
-   "to": "2026-12-15",
-   "count": 3408,
+   "to": "2026-12-16",
+   "count": 3409,
    "years": 9.3
   }
  },
