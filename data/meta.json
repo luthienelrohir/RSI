@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T14:51:21.912Z",
+ "updated": "2026-12-17T10:32:24.963Z",
  "period": 14,
  "instruments": {
   "GOLD": {
@@ -8,8 +8,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2007-10-29",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 19.1
   },
   "SILVER": {
@@ -68,8 +68,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-02-29",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.8
   },
   "GBPUSD": {
@@ -78,8 +78,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-04-09",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.7
   },
   "USDJPY": {
@@ -88,8 +88,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-05-14",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.6
   },
   "GBPJPY": {
@@ -98,8 +98,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-06-13",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.5
   },
   "USDCAD": {
@@ -108,8 +108,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-06-12",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.5
   },
   "EURJPY": {
@@ -118,8 +118,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-06-13",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.5
   },
   "AUDUSD": {
@@ -128,8 +128,8 @@
    "proxy": false,
    "provider": "twelvedata",
    "from": "2008-06-13",
-   "to": "2026-12-16",
-   "count": 5001,
+   "to": "2026-12-17",
+   "count": 5002,
    "years": 18.5
   },
   "BTCUSD": {
@@ -138,8 +138,8 @@
    "proxy": false,
    "provider": "binance",
    "from": "2017-08-17",
-   "to": "2026-12-16",
-   "count": 3409,
+   "to": "2026-12-17",
+   "count": 3410,
    "years": 9.3
   },
   "ZECUSD": {
@@ -148,8 +148,8 @@
    "proxy": false,
    "provider": "binance",
    "from": "2019-03-21",
-   "to": "2026-12-16",
-   "count": 2828,
+   "to": "2026-12-17",
+   "count": 2829,
    "years": 7.7
   },
   "ETHUSD": {
@@ -158,8 +158,8 @@
    "proxy": false,
    "provider": "binance",
    "from": "2017-08-17",
-   "to": "2026-12-16",
-   "count": 3409,
+   "to": "2026-12-17",
+   "count": 3410,
    "years": 9.3
   }
  },
