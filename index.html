@@ -247,7 +247,7 @@ const S = {
 const TF = [["h1", "1S"], ["h4", "4S"], ["d1", "1G"], ["w1", "1H"], ["mn", "1A"]];
 const TABS = [
   { k: "all",  t: "Tümü" }, { k: "alarm", t: "Alarm" }, { k: "ext", t: "Ekstrem" },
-  { k: "div",  t: "Uyumsuzluk" }, { k: "bt", t: "Backtest" }
+  { k: "div",  t: "Uyumsuzluk" }, { k: "bt", t: "Backtest" }, { k: "dec", t: "Karar" }
 ];
 
 /* ============ yardımcılar ============ */
@@ -290,6 +290,7 @@ async function load() {
     $("#status").textContent = `${S.data.items.length} enstrüman · son tarama ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
       + (age > 95 ? ` (${Math.round(age / 60)} sa önce)` : "") + (errs ? ` · ${errs} hata` : "");
     renderTabs(); render(); checkNew();
+    resolveForecasts().then(n => { if (n) { renderTabs(); if (S.tab === "dec") render(); } });
   } catch (e) {
     $("#status").textContent = "veri okunamadı: " + e.message;
     $("#view").innerHTML = "";
@@ -306,7 +307,8 @@ function counts() {
     alarm: it.filter(i => (i.alarmLabels?.length ?? 0) > 0).length,
     ext: it.filter(i => (i.badges?.length ?? 0) > 0).length,
     div: it.reduce((a, i) => a + (i.divergences?.length ?? 0), 0),
-    bt: it.filter(i => (i.activeHist?.length ?? 0) > 0).length
+    bt: it.filter(i => (i.activeHist?.length ?? 0) > 0).length,
+    dec: (LS.get("fc", []) ?? []).filter(f => !f.resolved).length
   };
 }
 function renderTabs() {
@@ -388,6 +390,7 @@ function render() {
   if (S.tab === "ext")   return renderExt(v);
   if (S.tab === "div")   return renderDiv(v);
   if (S.tab === "bt")    return renderBt(v);
+  if (S.tab === "dec")   return renderDec(v);
 }
 function listOf(items) { const l = el("div", "list"); for (const i of items) l.appendChild(rowEl(i)); return l; }
 
@@ -604,6 +607,7 @@ async function openDetail(id, jump) {
   const cPct = el("div", "card"); cPct.appendChild(el("h3", null, "Tarihsel RSI yüzdeliği")); cPct.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cPct);
   const cBt  = el("div", "card"); cBt.id = "secBt"; cBt.appendChild(el("h3", null, "Tarihsel backtest")); cBt.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cBt);
   const cSim = el("div", "card"); cSim.appendChild(el("h3", null, "Benzer tarihsel senaryolar")); cSim.appendChild(el("div", "hint", "yükleniyor…")); box.appendChild(cSim);
+  const cDec = el("div", "card"); cDec.appendChild(el("h3", null, "Karar fişi")); box.appendChild(cDec);
   const cRisk = el("div", "card"); box.appendChild(cRisk);
 
   $("#detail").classList.add("open");
@@ -620,6 +624,7 @@ async function openDetail(id, jump) {
   fillProfile(it, cProf, btData);
   fillLevels(it, cLv, btData);
   fillSim(it, cSim);
+  fillDecision(it, cDec, btData);
   fillRisk(it, cRisk, btData);
   if (jump === "bt") setTimeout(() => cBt.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
 }
@@ -1032,6 +1037,317 @@ function fillRisk(it, card, bt) {
   for (const k in inputs) inputs[k].addEventListener("input", recalc);
   sel.addEventListener("change", recalc);
   recalc();
+}
+
+/* ============ karar fişi (primer'in 8 filtresi) ============ */
+const CHECK_META = [
+  ["dist",  "01", "Dağılım biliniyor mu"],
+  ["base",  "02", "Baz oranı yeniyor mu"],
+  ["edge",  "03", "Ağırlıklı edge pozitif mi"],
+  ["greek", "04", "Hangi riski aldığın belli mi"],
+  ["calib", "05", "Kalibrasyon kaydın var mı"],
+  ["sample","06", "Örneklem çoklu testi geçiyor mu"],
+  ["cost",  "07", "Maliyetten sonra kalıyor mu"],
+  ["size",  "08", "Taşınabilir boyut var mı"]
+];
+const ICON = { pass: "✓", fail: "✗", unknown: "?" };
+const TONE = { pass: "pos", fail: "neg", unknown: "" };
+
+function brierOf(records) {
+  const rows = (records ?? []).filter(r => r.resolved && typeof r.p === "number" && (r.o === 0 || r.o === 1));
+  if (!rows.length) return { n: 0 };
+  const bs = rows.reduce((a, r) => a + (r.p - r.o) ** 2, 0) / rows.length;
+  const bins = Array.from({ length: 5 }, (_, i) => ({ lo: i * 20, hi: i * 20 + 20, n: 0, hit: 0, sum: 0 }));
+  for (const r of rows) { const b = bins[Math.min(4, Math.floor(r.p * 5))]; b.n++; b.hit += r.o; b.sum += r.p; }
+  return { n: rows.length, bs: Math.round(bs * 1000) / 1000, better: bs < 0.25,
+           bins: bins.filter(b => b.n).map(b => ({ mid: b.sum / b.n, obs: b.hit / b.n, n: b.n })) };
+}
+
+function nearestBarrier(bars, targetPct, stopPct) {
+  if (!bars?.grid?.length) return null;
+  let best = null, bd = Infinity;
+  for (const g of bars.grid) {
+    const d = Math.abs(g[0] - targetPct) / Math.max(1, targetPct) + Math.abs(g[1] - stopPct) / Math.max(1, stopPct);
+    if (d < bd) { bd = d; best = g; }
+  }
+  return best ? { target: best[0], stop: best[1], n: best[2], hitRate: best[3], ev: best[4], daysMed: best[5], exact: bd < 1e-9 } : null;
+}
+
+function fillDecision(it, card, bt) {
+  card.innerHTML = ""; card.appendChild(el("h3", null, "Karar fişi"));
+  card.appendChild(el("div", "note",
+    "Bu bir sinyal değil. Primer'in sekiz filtresini bu kurulumda tek tek işaretler; "
+    + "eksik girdi olan filtre \"geçti\" sayılmaz. Toplam bir skor üretilmez."));
+  const act = it.activeHist ?? [];
+  if (!act.length) { card.appendChild(el("div", "hint", "Bugün sağlanan tarihsel koşul yok — doldurulacak fiş yok.")); return; }
+
+  const saved = LS.get("dec." + it.id, {});
+  const row = el("div", "frm");
+  const inputs = {};
+  const add = (k, lab, def) => {
+    const f = el("div", "fld"); f.appendChild(el("label", null, lab));
+    const i = el("input"); i.type = "text"; i.inputMode = "decimal"; i.value = saved[k] ?? def ?? "";
+    inputs[k] = i; f.appendChild(i); row.appendChild(f);
+  };
+  const fc = el("div", "fld"); fc.appendChild(el("label", null, "Koşul"));
+  const sel = el("select");
+  act.forEach((a, i) => { const o = el("option", null, a.label); o.value = String(i); sel.appendChild(o); });
+  sel.value = saved.cond ?? "0"; inputs.cond = sel; fc.appendChild(sel); row.appendChild(fc);
+  add("target", "Hedef %", "2");
+  add("stop",   "Stop %", "2");
+  add("spread", "Spread (pip/puan)", "");
+  add("fee",    "Komisyon %", "0");
+  add("p",      "Senin olasılığın % (boşsa tarihsel)", "");
+  card.appendChild(row);
+
+  const out = el("div"); out.style.marginTop = "12px"; card.appendChild(out);
+
+  const recalc = () => {
+    const v = {}; for (const k in inputs) v[k] = inputs[k].value;
+    LS.set("dec." + it.id, v);
+    out.innerHTML = "";
+    const a = act[+v.cond] ?? act[0];
+    const c = bt?.conditions?.[a.key];
+    const tgt = parseFloat(v.target), stp = parseFloat(v.stop);
+    const bar = (tgt > 0 && stp > 0) ? nearestBarrier(c?.barriers, tgt, stp) : null;
+
+    // maliyet
+    let costs = null;
+    const spreadU = parseFloat(v.spread), fee = parseFloat(v.fee) || 0;
+    if (bar && isFinite(spreadU) && it.pip && it.last > 0) {
+      const spreadPct = spreadU * it.pip / it.last * 100;
+      const total = Math.round((spreadPct + fee) * 100) / 100;
+      costs = { gross: bar.ev, total, net: Math.round((bar.ev - total) * 100) / 100 };
+    } else if (bar && isFinite(fee) && v.spread === "") {
+      costs = null;
+    }
+
+    // olasılık ve boyut
+    const pOwn = parseFloat(v.p);
+    const pUse = isFinite(pOwn) ? pOwn / 100 : (bar ? bar.hitRate / 100 : null);
+    const b = (tgt > 0 && stp > 0) ? tgt / stp : null;
+    let kel = null;
+    if (b && pUse != null) {
+      const f = (b * pUse - (1 - pUse)) / b;
+      kel = { full: Math.round(f * 1000) / 10, half: Math.round(f * 500) / 10, positive: f > 0, b, p: pUse };
+    }
+    const cal = brierOf(LS.get("fc", []));
+
+    const C = {};
+    C.dist = ["unknown", "Opsiyon zinciri yok; piyasanın fiyatladığı dağılım bilinmiyor. Elimizdeki yalnız geçmiş koşullu ve koşulsuz dağılım."];
+    if (c?.sig && !c.sig.skipped)
+      C.base = [c.sig.w > c.sig.base ? "pass" : "fail", `Koşullu isabet %${n1(c.sig.w)}, koşulsuz %${n1(c.sig.base)} (${c.sig.horizon} gün).`];
+    else C.base = ["unknown", "Baz oran karşılaştırması için yeterli bağımsız gözlem yok."];
+    C.edge = bar
+      ? [bar.ev > 0 ? "pass" : "fail",
+         `%${bar.target} hedef / %${bar.stop} stop ile ${bar.n} olayda hedef önce gelme oranı %${n1(bar.hitRate)}, beklenen değer %${n2(bar.ev)}`
+         + (bar.exact ? "." : " (ızgaradaki en yakın hücre).")]
+      : ["unknown", "Hedef ve stop girilmeden her sonucu ağırlıklandıramayız."];
+    C.greek = ["pass", "Spot/CFD pozisyonunda tek maruziyet yön. Gamma, theta, vega yok — bu riskler için ödenmiyorsun, onlardan kazanç da beklemiyorsun."];
+    C.calib = cal.n >= 20
+      ? [cal.better ? "pass" : "fail", `${cal.n} puanlanmış tahmin, Brier ${cal.bs} (yazı tura 0.25).`]
+      : ["unknown", `Puanlanmış tahmin sayın ${cal.n}. 20'nin altında olasılıklarına güvenmek için temel yok — Karar sekmesinden tahmin ekle.`];
+    if (c?.sig?.skipped)
+      C.sample = ["fail", `${c.sig.nRaw} olay var ama pencereler örtüştüğü için bağımsız gözlem ${c.sig.nEff}. Test yapılamıyor.`];
+    else if (c?.sig)
+      C.sample = [c.sig.verdict === "geçti" ? "pass" : "fail",
+        `Neff ${c.sig.nEff} (ham ${c.sig.nRaw}), p=${c.sig.p}, ${it.testing?.tests ?? "?"} test için düzeltilmiş eşik ${c.sig.alphaAdj}, |t|=${Math.abs(c.sig.z)} → ${c.sig.verdict}.`];
+    else C.sample = ["unknown", "Anlamlılık hesaplanmadı."];
+    C.cost = costs
+      ? [costs.net > 0 ? "pass" : "fail", `Brüt %${n2(costs.gross)} − maliyet %${n2(costs.total)} = net %${n2(costs.net)}.`]
+      : ["unknown", it.pip ? "Spread girilmeden net edge bilinmiyor." : "Bu enstrüman vekil ETF ile izleniyor; spread'i pip cinsinden çeviremiyoruz."];
+    C.size = kel
+      ? [kel.positive ? "pass" : "fail",
+         kel.positive
+           ? `Ödeme oranı ${n2(kel.b)}, olasılık %${n1(kel.p * 100)} → Kelly %${n1(kel.full)}, yarım Kelly %${n1(kel.half)}.`
+           : `Ödeme oranı ${n2(kel.b)}, olasılık %${n1(kel.p * 100)} → Kelly %${n1(kel.full)}. Bu kombinasyonda doğru boyut sıfır.`]
+      : ["unknown", "Hedef, stop ve olasılık girilmeden boyut hesaplanamaz."];
+
+    let pass = 0, failN = 0, unk = 0;
+    for (const [k, num, lab] of CHECK_META) {
+      const [state, text] = C[k];
+      if (state === "pass") pass++; else if (state === "fail") failN++; else unk++;
+      const d = el("div"); d.style.cssText = "display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)";
+      const ic = el("span", TONE[state], ICON[state]);
+      ic.style.cssText = "font-family:var(--mono);font-weight:700;width:14px;flex:0 0 auto";
+      d.appendChild(ic);
+      const tx = el("div"); tx.style.minWidth = "0";
+      const t1 = el("div"); t1.style.cssText = "font-size:12.5px;font-weight:600";
+      t1.textContent = `${num} · ${lab}`;
+      tx.appendChild(t1);
+      tx.appendChild(el("div", "hint", text));
+      d.appendChild(tx);
+      out.appendChild(d);
+    }
+    const sum = el("div", "note");
+    sum.textContent = `${pass} filtre geçti, ${failN} kaldı, ${unk} bilinmiyor. `
+      + (failN === 0 && unk === 0
+        ? "Sekizi de geçti — yine de bu bir tavsiye değil, yalnız filtrelerin durumu."
+        : "Kalan veya bilinmeyen filtre varsa primer'in kuralı açık: edge'in olduğunu söyleyemezsin.");
+    out.appendChild(sum);
+
+    if (bar && tgt > 0 && stp > 0) {
+      const btn = el("button", "btn solid", "Bu kurulumu tahmin olarak kaydet");
+      btn.style.marginTop = "10px";
+      btn.onclick = () => {
+        const pv = isFinite(pOwn) ? pOwn / 100 : (bar.hitRate / 100);
+        const list = LS.get("fc", []);
+        list.unshift({
+          fid: "f" + Date.now(), inst: it.id, instName: it.name,
+          condKey: a.key, condLabel: a.label,
+          date: new Date().toISOString(), entry: it.last,
+          targetPct: tgt, stopPct: stp, horizon: c?.barriers?.days ?? 90,
+          p: Math.round(pv * 100) / 100, resolved: false, side: a.side
+        });
+        LS.set("fc", list.slice(0, 500));
+        toast("Tahmin kaydedildi — vadesi dolunca otomatik puanlanacak");
+        renderTabs();
+      };
+      out.appendChild(btn);
+      out.appendChild(el("div", "hint",
+        "Kaydedilen tahmin, hedef mi stop mu önce geldiğine bakılarak kendiliğinden puanlanır. "
+        + "Primer 05: olasılığı önceden yaz, sonra skorla."));
+    }
+  };
+  for (const k in inputs) inputs[k].addEventListener(inputs[k].tagName === "SELECT" ? "change" : "input", recalc);
+  recalc();
+}
+
+/* ---- tahminlerin otomatik çözümü ---- */
+async function resolveForecasts() {
+  const list = LS.get("fc", []);
+  const open = list.filter(f => !f.resolved);
+  if (!open.length) return 0;
+  let changed = 0;
+  const byInst = {};
+  for (const f of open) (byInst[f.inst] ??= []).push(f);
+  for (const [inst, fs] of Object.entries(byInst)) {
+    let ch;
+    try { ch = S.cache.chart[inst] ??= await J(`data/chart/${inst}.json`); } catch { continue; }
+    for (const f of fs) {
+      const start = new Date(f.date).toISOString().slice(0, 10);
+      const idx = ch.bars.findIndex(b => b[0] > start);
+      if (idx < 0) continue;
+      const entry = f.entry;
+      const long = f.side === "os";
+      const up = entry * (1 + (long ? f.targetPct : f.stopPct) / 100);
+      const dn = entry * (1 - (long ? f.stopPct : f.targetPct) / 100);
+      const endMs = new Date(f.date).getTime() + f.horizon * 864e5;
+      let done = false;
+      for (let j = idx; j < ch.bars.length; j++) {
+        const [d, o, h, l, cl] = ch.bars[j];
+        if (new Date(d + "T00:00:00Z").getTime() > endMs) break;
+        const hitUp = h >= up, hitDn = l <= dn;
+        if (hitUp && hitDn) { f.resolved = true; f.o = 0; f.why = "aynı barda iki bariyer — stop sayıldı"; done = true; }
+        else if (long ? hitUp : hitDn) { f.resolved = true; f.o = 1; f.why = "hedef önce"; done = true; }
+        else if (long ? hitDn : hitUp) { f.resolved = true; f.o = 0; f.why = "stop önce"; done = true; }
+        if (done) { f.resolvedDate = d; changed++; break; }
+      }
+      if (!done && Date.now() > endMs) {
+        f.resolved = true; f.o = 0; f.why = "vade doldu, hedefe ulaşmadı";
+        f.resolvedDate = new Date(endMs).toISOString().slice(0, 10); changed++;
+      }
+    }
+  }
+  if (changed) LS.set("fc", list);
+  return changed;
+}
+
+/* ---- Karar sekmesi ---- */
+function renderDec(v) {
+  const list = LS.get("fc", []);
+  const cal = brierOf(list);
+
+  v.appendChild(el("div", "sechead", "Kalibrasyon kaydı"));
+  const c1 = el("div", "card");
+  if (!cal.n) {
+    c1.appendChild(el("div", "hint",
+      "Henüz puanlanmış tahmin yok. Bir enstrümanın detayında karar fişini doldurup "
+      + "\"Bu kurulumu tahmin olarak kaydet\" dediğinde kayıt başlar ve vadesi dolunca kendiliğinden puanlanır."));
+  } else {
+    const kv = (k, val, tone) => { const d = el("div", "kv"); d.appendChild(el("span", "k", k)); d.appendChild(el("span", "v " + (tone || ""), val)); c1.appendChild(d); };
+    kv("Puanlanmış tahmin", String(cal.n));
+    kv("Brier skoru", String(cal.bs), cal.better ? "pos" : "neg");
+    kv("Yazı tura eşiği", "0.25");
+    kv("Durum", cal.better ? "eşiğin altında" : "eşiğin üstünde — rastgele tahminden kötü", cal.better ? "pos" : "neg");
+    if (cal.n < 20) c1.appendChild(el("div", "note", "20 kayıttan azı yorumlanmaz; kayıt birikene kadar bu sayıyı ciddiye alma."));
+    if (cal.bins?.length) {
+      const t = el("table", "tbl"); t.style.marginTop = "8px";
+      t.innerHTML = `<thead><tr><th>Dediğin</th><th>Gerçekleşen</th><th>n</th><th>Fark</th></tr></thead>`;
+      const tb = el("tbody");
+      for (const b of cal.bins) {
+        const diff = (b.mid - b.obs) * 100;
+        const tr = el("tr");
+        tr.appendChild(el("td", null, "%" + n1(b.mid * 100)));
+        tr.appendChild(el("td", null, "%" + n1(b.obs * 100)));
+        tr.appendChild(el("td", null, String(b.n)));
+        tr.appendChild(el("td", Math.abs(diff) > 10 ? "neg" : "pos", (diff > 0 ? "+" : "") + n1(diff)));
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb); c1.appendChild(t);
+      c1.appendChild(el("div", "hint", "Fark pozitifse kendine fazla güveniyorsun: dediğinden daha az gerçekleşmiş."));
+    }
+  }
+  v.appendChild(c1);
+
+  const openF = list.filter(f => !f.resolved), doneF = list.filter(f => f.resolved);
+  v.appendChild(el("div", "sechead", `Açık tahminler (${openF.length})`));
+  if (!openF.length) v.appendChild(el("div", "empty", "Açık tahmin yok."));
+  else {
+    const l = el("div", "list");
+    for (const f of openF.slice(0, 40)) {
+      const r = el("div", "row " + (f.side === "ob" ? "ob" : "os"));
+      const r1 = el("div", "r1");
+      r1.appendChild(el("span", "nm", f.instName));
+      r1.appendChild(el("span", "sp"));
+      r1.appendChild(el("span", "chip n", "%" + n1(f.p * 100)));
+      r.appendChild(r1);
+      r.appendChild(el("div", "hint",
+        `${f.condLabel} · giriş ${f.entry} · hedef %${f.targetPct} / stop %${f.stopPct} · `
+        + `${f.horizon} gün · ${fmtDate(f.date)}`));
+      l.appendChild(r);
+    }
+    v.appendChild(l);
+  }
+
+  if (doneF.length) {
+    v.appendChild(el("div", "sechead", `Puanlanmış (${doneF.length})`));
+    const box = el("div", "log");
+    for (const f of doneF.slice(0, 60)) {
+      const d = el("div");
+      d.textContent = `${fmtDate(f.date)}  ${f.instName}  %${n1(f.p * 100)} dedin → ${f.o ? "oldu" : "olmadı"} (${f.why}) · ${f.condLabel}`;
+      box.appendChild(d);
+    }
+    v.appendChild(box);
+  }
+
+  v.appendChild(el("div", "sechead", "Çoklu test tablosu"));
+  const c2 = el("div", "card");
+  const t = S.data?.items?.find(i => i.testing)?.testing;
+  if (!t) c2.appendChild(el("div", "hint", "Analiz henüz çalışmadı."));
+  else {
+    const kv = (k, val) => { const d = el("div", "kv"); d.appendChild(el("span", "k", k)); d.appendChild(el("span", "v", val)); c2.appendChild(d); };
+    kv("Çalıştırılan test", String(t.tests));
+    kv("Ham eşik", String(t.alpha));
+    kv("Šidák ile düzeltilmiş eşik", String(t.alphaAdj));
+    kv("Düzeltmesiz en az bir yanlış pozitif", "%" + n1((t.familywise ?? 0) * 100));
+    c2.appendChild(el("div", "note",
+      `Primer 06: ${t.tests} fikir denendiğinde, hiçbirinin edge'i olmasa bile ham %5 eşiğini geçen bir "kazanan" `
+      + `bulma olasılığı %${n1((t.familywise ?? 0) * 100)}. Bu yüzden tek bir koşulun p değeri değil, `
+      + `düzeltilmiş eşik (${t.alphaAdj}) geçerli ölçüdür.`));
+  }
+  v.appendChild(c2);
+  const btn = el("button", "btn", "Tahminleri şimdi puanla");
+  btn.onclick = async () => { const n = await resolveForecasts(); toast(n ? `${n} tahmin puanlandı` : "Vadesi dolan tahmin yok"); render(); renderTabs(); };
+  v.appendChild(btn);
+  const exp = el("button", "btn", "Kaydı dışa aktar");
+  exp.style.marginLeft = "8px";
+  exp.onclick = () => {
+    const blob = new Blob([JSON.stringify(list, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "rsi-kalibrasyon.json"; a.click();
+  };
+  v.appendChild(exp);
 }
 
 /* ============ bildirim ============ */

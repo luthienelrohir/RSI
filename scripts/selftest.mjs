@@ -4,6 +4,8 @@ import { rollupHours, rollupCalendar, asOfRsi, WilderRSI, synthesizeDailyFromHou
 import { mtfScore, points, classify, extremeFlags, reversalState } from "./lib/score.mjs";
 import { findEvents, forwardStats, baseline, percentiles, similarity, CONDITIONS, conditionProfile, macroSupport } from "./lib/backtest.mjs";
 import { compute as riskCompute, compareWithHistory } from "../assets/risk.js";
+import { effectiveN, familywiseP, sidakAlpha, tFromSharpe, normCdf, winRateTest,
+         kelly, brier, edgeFromDistributions, netEdge, tripleBarrier, buildChecklist } from "./lib/decision.mjs";
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = "") => { if (cond) { pass++; console.log("  ✓", name); } else { fail++; console.log("  ✗", name, extra); } };
@@ -249,6 +251,79 @@ const rMissing = riskCompute({ balance: 1000, lots: 0.1, entry: 1.1, price: 1.09
 ok("eksik veride stop-out fiyatı gösterilmiyor", rMissing.stopOutPrice === null && rMissing.missing.length > 0);
 const cmp = compareWithHistory(2.5, [-1, -3, -4, -0.5]);
 ok("tarihsel MAE karşılaştırması", cmp.worse === 2 && cmp.pct === 50);
+
+/* ---------- Karar makinesi (primer formülleri) ---------- */
+head("Karar makinesi — primer'in kendi örnekleri");
+ok("ρ=0.6'da 10 işlem ≈ 1.6 bağımsız gözlem", near(effectiveN(10, 0.6), 1.6, 0.05), String(effectiveN(10, 0.6)));
+ok("korelasyon yoksa Neff = N", effectiveN(10, 0) === 10);
+ok("20 değersiz fikir %5'te → %64 yanlış pozitif", near(familywiseP(0.05, 20) * 100, 64, 0.5), String(familywiseP(0.05, 20)));
+ok("Šidák eşiği 20 test için ≈ 0.00256", near(sidakAlpha(0.05, 20), 0.00256, 0.0002), String(sidakAlpha(0.05, 20)));
+ok("Sharpe 1.0 × 4 yıl → t = 2", near(tFromSharpe(1.0, 4), 2, 1e-9));
+ok("Sharpe 0.5 × 16 yıl → t = 2", near(tFromSharpe(0.5, 16), 2, 1e-9));
+ok("normal CDF(0) = 0.5", near(normCdf(0), 0.5, 1e-6));
+ok("normal CDF(1.96) ≈ 0.975", near(normCdf(1.96), 0.975, 0.001));
+ok("normal CDF simetrik", near(normCdf(-1.3) + normCdf(1.3), 1, 1e-6));
+
+// Primer 08: b=1.5, p=0.45 → f* = 8.3%
+const k = kelly(1.5, 0.45);
+ok("Kelly: 1.5× ödeme, %45 olasılık → %8.3", near(k.full, 8.3, 0.1), String(k.full));
+ok("yarım Kelly ≈ %4.2", near(k.half, 4.2, 0.1));
+ok("p=0.40'ta edge sıfır → Kelly sıfır", near(kelly(1.5, 0.40).full, 0, 0.01));
+ok("edge negatifse Kelly negatif işaretlenir", kelly(1.5, 0.35).positive === false);
+
+// Primer 05: iki trader, ikisi de %60 isabetli
+const mk = (pv, hits, total) => Array.from({ length: total }, (_, i) => ({ p: pv, o: i < hits ? 1 : 0 }));
+ok("hep %90 diyen → Brier 0.33", near(brier(mk(0.9, 6, 10)).bs, 0.33, 0.005), String(brier(mk(0.9, 6, 10)).bs));
+ok("hep %60 diyen → Brier 0.24", near(brier(mk(0.6, 6, 10)).bs, 0.24, 0.005), String(brier(mk(0.6, 6, 10)).bs));
+ok("aynı isabet, güvenli olan daha kötü skorluyor", brier(mk(0.9, 6, 10)).bs > brier(mk(0.6, 6, 10)).bs);
+ok("hep %50 demek 0.25 verir", near(brier(mk(0.5, 5, 10)).bs, 0.25, 1e-9));
+ok("kayıt yoksa null", brier([]) === null);
+
+// Primer 03: 105 call örneği — edge 1.25
+const payoffs = [0, 0, 5, 15];
+const pm = [0.20, 0.40, 0.30, 0.10], qm = [0.30, 0.45, 0.20, 0.05];
+const edge = edgeFromDistributions(i => payoffs[i], [0, 1, 2, 3], pm, qm);
+ok("edge integrali primer örneğiyle birebir: 1.25", near(edge, 1.25, 1e-9), String(edge));
+ok("aynı dağılımlarda edge sıfır", near(edgeFromDistributions(i => payoffs[i], [0,1,2,3], pm, pm), 0, 1e-9));
+ok("net edge maliyeti düşüyor", netEdge(1.25, 0.30) === 0.95);
+
+// Primer 06: isabet testi
+const wr = winRateTest({ wins: 60, n: 100, rho: 0, base: 0.5 });
+ok("isabet testi z üretiyor", wr && wr.z > 1.9, JSON.stringify(wr));
+const wrCorr = winRateTest({ wins: 60, n: 100, rho: 0.2, base: 0.5 });
+ok("örtüşme anlamlılığı düşürüyor", wrCorr.z < wr.z && wrCorr.nEff < wr.nEff,
+   `${wrCorr.z} vs ${wr.z}`);
+ok("Neff örtüşmeyle küçülüyor", wrCorr.nEff < 10, String(wrCorr.nEff));
+ok("ağır örtüşmede test yapılmıyor (ρ=0.6, n=100 → Neff<2)",
+   winRateTest({ wins: 60, n: 100, rho: 0.6, base: 0.5 }) === null);
+
+// Üç bariyer
+const rising = Array.from({ length: 200 }, (_, i) => ({ t: Date.UTC(2024, 0, 1) + i * DAY, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i }));
+const tb = tripleBarrier(rising, [10, 50, 100], { stopPct: 2, targetPct: 2, maxDays: 30 });
+ok("sürekli yükselişte hedef önce geliyor", tb.target === 3 && tb.stop === 0, JSON.stringify(tb));
+ok("üç bariyer EV hesaplıyor", tb.ev > 0 && tb.n === 3);
+const falling = rising.map((b, i) => ({ ...b, open: 300 - i, high: 301 - i, low: 299 - i, close: 300 - i }));
+const tb2 = tripleBarrier(falling, [10, 50, 100], { stopPct: 2, targetPct: 2, maxDays: 30 });
+ok("sürekli düşüşte long stop oluyor", tb2.stop === 3 && tb2.target === 0);
+ok("short tarafta tersine dönüyor", tripleBarrier(falling, [10, 50], { stopPct: 2, targetPct: 2, maxDays: 30, long: false }).target === 2);
+ok("belirsiz bar muhafazakâr sayılıyor (stop)", (() => {
+  const wide = Array.from({ length: 60 }, (_, i) => ({ t: Date.UTC(2024,0,1)+i*DAY, open: 100, high: 110, low: 90, close: 100 }));
+  const r = tripleBarrier(wide, [5], { stopPct: 5, targetPct: 5, maxDays: 10 });
+  return r.ambiguous === 1 && r.stop === 1;
+})());
+
+// Karar fişi
+const cl = buildChecklist({
+  cond: { events: 30 }, sig: { w: 66, base: 55, p: 0.001, alphaAdj: 0.002, nEff: 12, nRaw: 30, rho: 0.3, m: 25, z: 3.4 },
+  barrier: { n: 30, ev: 1.2, hitRate: 60 }, costs: { gross: 1.2, total: 0.3, net: 0.9 },
+  kellyRes: kelly(1.5, 0.6), calib: brier(mk(0.6, 12, 20)), hasDistribution: true
+});
+ok("karar fişi 8 filtre üretiyor", Object.keys(cl.checks).length === 8);
+ok("iyi kurulumda çoğu filtre geçiyor", cl.passed >= 6, JSON.stringify({p:cl.passed,f:cl.failed,u:cl.unknown}));
+const cl2 = buildChecklist({ cond: null, sig: null, barrier: null, costs: null, kellyRes: null, calib: null, hasDistribution: false });
+ok("veri yoksa 'geçti' demiyor", cl2.passed === 1 && cl2.unknown >= 6, JSON.stringify(cl2));
+ok("dağılım filtresi opsiyon yokken bilinmiyor", cl2.checks.dist.state === "unknown");
+ok("spot pozisyonda Greek filtresi açıkça delta diyor", /delta/i.test(cl2.checks.greek.text));
 
 console.log(`\n${pass} geçti, ${fail} başarısız`);
 process.exit(fail ? 1 : 0);

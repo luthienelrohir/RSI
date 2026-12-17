@@ -187,9 +187,18 @@ for (const it of list) {
     const bdg = badges({ flags, divergences, reversal, historical });
 
     // şu an sağlanan tarihsel test koşulları (yalnız 1G/1H/1A ile tanımlıdır)
+    const btFile = await readJson(paths.sub("backtest", it.id), null);
     const activeHist = CONDITIONS.filter(c => {
       try { return !!c.test(rsiClosed.d1, rsiClosed.w1, rsiClosed.mn); } catch { return false; }
-    }).map(c => ({ key: c.key, side: c.side, label: c.label }));
+    }).map(c => {
+      const bc = btFile?.conditions?.[c.key];
+      return { key: c.key, side: c.side, label: c.label,
+               events: bc?.events ?? null,
+               sig: bc?.sig ? { verdict: bc.sig.verdict ?? null, p: bc.sig.p ?? null, z: bc.sig.z ?? null,
+                                nEff: bc.sig.nEff ?? null, nRaw: bc.sig.nRaw ?? null,
+                                skipped: !!bc.sig.skipped, alphaAdj: bc.sig.alphaAdj ?? null } : null };
+    });
+    const testing = btFile?.testing ?? null;
 
     const macro = { os: macroSupport(rsiClosed, "os"), ob: macroSupport(rsiClosed, "ob") };
 
@@ -206,7 +215,7 @@ for (const it of list) {
         missing: score.missing, osClass: score.osClass.label, osKey: score.osClass.key,
         obClass: score.obClass.label, obKey: score.obClass.key
       },
-      flags, conditions, activeHist, macro, badges: bdg, divergences, reversal, historical, pct,
+      flags, conditions, activeHist, testing, macro, badges: bdg, divergences, reversal, historical, pct,
       streak, enteredAt, lastSeen,
       last: roundPx(lastClose), dayChange, levels, pivotLv,
       source: dsource,
@@ -258,8 +267,12 @@ for (const i of items) {
   i.alarmSide = i.alarms.some(k => k.startsWith("o") && k.includes("b")) ? "ob" : i.alarms.length ? "os" : null;
   if (fired.length && !SEED) {
     const side = fired[0].side;
+    const ah = (i.activeHist ?? []).find(a => a.sig && !a.sig.skipped);
+    const stat = ah
+      ? `Tarihsel: "${ah.label}" ${ah.events} olay, p=${ah.sig.p}, ${i.testing?.tests ?? "?"} test için eşik ${ah.sig.alphaAdj} → ${ah.sig.verdict}`
+      : (i.activeHist?.length ? `Tarihsel: "${i.activeHist[0].label}" — bağımsız gözlem anlamlı test için yetersiz` : null);
     groups.push({ name: i.name, side, rules: fired.map(r => r.label), rsi: i.rsi,
-                  score: i.score, cls: side === "ob" ? i.score.obClass : i.score.osClass });
+                  score: i.score, cls: side === "ob" ? i.score.obClass : i.score.osClass, stat });
   }
   // eski sürümle uyum: n/5 aynı uçta
   const vals = ["h1", "h4", "d1", "w1", "mn"].map(t => i.rsi[t]).filter(v => v != null);

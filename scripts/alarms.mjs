@@ -59,8 +59,11 @@ export function formatTelegram(groups, confl) {
     const rsi = `1S ${f(g.rsi.h1)} · 4S ${f(g.rsi.h4)} · 1G ${f(g.rsi.d1)} · 1H ${f(g.rsi.w1)} · 1A ${f(g.rsi.mn)}`;
     const rules = g.rules.map(r => `   • ${esc(r)}`).join("\n");
     const score = g.side === "ob" ? `Aşırı alım skoru ${g.score?.ob ?? "—"}` : `Aşırı satım skoru ${g.score?.os ?? "—"}`;
-    return `${icon} <b>${esc(g.name)}</b>\n${rules}\n   ${esc(rsi)}\n   ${esc(score)} (${esc(g.cls)})`;
+    const stat = g.stat ? `\n   ${esc(g.stat)}` : "";
+    return `${icon} <b>${esc(g.name)}</b>\n${rules}\n   ${esc(rsi)}\n   ${esc(score)} (${esc(g.cls)})${stat}`;
   });
-  return `<b>RSI Radar</b>\n\n${parts.join("\n\n")}\n\n<i>RSI uçluğu ölçülür; işlem sinyali değildir.</i>`;
+  return `<b>RSI Radar</b>\n\n${parts.join("\n\n")}\n\n`
+    + `<i>Bu bir kurulum bildirimi, işlem sinyali değil. Karar fişini panelde doldur: `
+    + `stop, hedef, maliyet ve kendi olasılığın girilmeden edge bilinmiyor.</i>`;
 }
 const f = v => (v == null ? "—" : v.toFixed(1));
