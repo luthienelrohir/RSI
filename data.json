@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T16:17:21.470Z",
+ "updated": "2026-12-20T17:17:21.406Z",
  "period": 14,
  "rule": {
   "period": 14,
@@ -23,14 +23,14 @@
    "pip": 0.0001,
    "unit": "pip",
    "rsi": {
-    "h1": 38.5,
-    "h4": 35.8,
-    "d1": 31.5,
+    "h1": 39.9,
+    "h4": 36,
+    "d1": 31.6,
     "w1": 19,
     "mn": 37.5
    },
    "rsiClosed": {
-    "h1": 39.1,
+    "h1": 40.3,
     "h4": 35.9,
     "d1": 31.6,
     "w1": 21.6,
@@ -151,15 +151,15 @@
      "tfLabel": "1S",
      "type": "hidden_bearish",
      "dir": "bear",
-     "i1": 471,
-     "i2": 490,
+     "i1": 470,
+     "i2": 489,
      "t1": 1797681600000,
      "t2": 1797750000000,
      "p1": 1.06769,
      "p2": 1.06758,
      "r1": 39.1,
      "r2": 47.2,
-     "barsAgo": 9,
+     "barsAgo": 10,
      "confirmed": true,
      "confirmT": 1797768000000,
      "confirmPending": 0,
@@ -172,18 +172,18 @@
      "tfLabel": "1S",
      "type": "hidden_bullish",
      "dir": "bull",
-     "i1": 485,
-     "i2": 497,
+     "i1": 484,
+     "i2": 496,
      "t1": 1797732000000,
      "t2": 1797775200000,
      "p1": 1.06647,
      "p2": 1.06655,
      "r1": 46.3,
      "r2": 39.1,
-     "barsAgo": 2,
+     "barsAgo": 3,
      "confirmed": false,
-     "confirmT": 1797782400000,
-     "confirmPending": 3,
+     "confirmT": 1797786000000,
+     "confirmPending": 2,
      "d1": "2026-12-20",
      "d2": "2026-12-20",
      "confirmDate": "2026-12-20"
@@ -294,17 +294,17 @@
     "w1": "2015-04-06",
     "mn": "2025-02-03"
    },
-   "last": 1.0667,
-   "dayChange": -0.01,
+   "last": 1.06675,
+   "dayChange": 0,
    "levels": {
     "h1": {
-     "20": 1.06492,
+     "20": 1.06494,
      "30": 1.06615,
-     "40": 1.06676,
-     "50": 1.06715,
-     "60": 1.06772,
-     "70": 1.06869,
-     "80": 1.07062
+     "40": 1.06675,
+     "50": 1.06712,
+     "60": 1.06766,
+     "70": 1.06855,
+     "80": 1.07035
     },
     "h4": {
      "20": 1.05944,
@@ -406,404 +406,22 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     -0.4,
-     -0.1,
-     -0.1,
+     1.4,
+     0.2,
+     0.1,
      0,
      0
     ],
     "h4": [
-     -9.9,
-     -1.7,
-     -0.7,
+     -8.2,
+     -1.5,
+     -0.6,
      -0.1,
      0
     ],
     "d24": [
-     -3.5,
-     -0.3,
-     -0.3,
+     -2,
      -0.1,
-     0
-    ],
-    "d7": null
-   },
-   "alarms": [
-    "w25",
-    "divpos",
-    "divneg"
-   ],
-   "alarmLabels": [
-    {
-     "key": "w25",
-     "side": "os",
-     "text": "Haftalık RSI 25 altına indi"
-    },
-    {
-     "key": "divpos",
-     "side": "os",
-     "text": "Pozitif uyumsuzluk oluştu"
-    },
-    {
-     "key": "divneg",
-     "side": "ob",
-     "text": "Negatif uyumsuzluk oluştu"
-    }
-   ],
-   "alarmSide": "os",
-   "alarm": null
-  },
-  {
-   "id": "AUDUSD",
-   "name": "AUDUSD",
-   "sym": "AUD/USD",
-   "p": "td",
-   "proxy": false,
-   "pip": 0.0001,
-   "unit": "pip",
-   "rsi": {
-    "h1": 34.2,
-    "h4": 51,
-    "d1": 34.1,
-    "w1": 24.8,
-    "mn": 42.6
-   },
-   "rsiClosed": {
-    "h1": 34.2,
-    "h4": 51,
-    "d1": 34.3,
-    "w1": 26.8,
-    "mn": 45.6
-   },
-   "score": {
-    "os": 43.3,
-    "ob": 0,
-    "coverage": 100,
-    "complete": true,
-    "missing": [],
-    "osClass": "Orta",
-    "osKey": "orta",
-    "obClass": "Normal",
-    "obKey": "normal"
-   },
-   "flags": {
-    "os": {
-     "all5": false,
-     "four5": false,
-     "three25": false,
-     "macro": false,
-     "w25": true,
-     "m30": false,
-     "m25": false,
-     "any15": false
-    },
-    "ob": {
-     "all5": false,
-     "four5": false,
-     "three75": false,
-     "macro": false,
-     "w75": false,
-     "m70": false,
-     "m75": false,
-     "any85": false
-    },
-    "available": 5
-   },
-   "conditions": [
-    {
-     "side": "os",
-     "key": "w25",
-     "text": "Haftalık RSI < 25"
-    }
-   ],
-   "activeHist": [
-    {
-     "key": "w_lt30",
-     "side": "os",
-     "label": "Haftalık RSI < 30",
-     "events": 16,
-     "sig": {
-      "verdict": "anlamlı değil",
-      "p": 0.99,
-      "z": 0.01,
-      "nEff": 12.8,
-      "nRaw": 14,
-      "skipped": false,
-      "alphaAdj": 0.000196
-     }
-    }
-   ],
-   "testing": {
-    "alpha": 0.05,
-    "tests": 262,
-    "alphaAdj": 0.000196,
-    "familywise": 1,
-    "sigHorizon": 30,
-    "note": "ρ, olay pencerelerinin ortalama çift örtüşmesidir; Neff = N/(1+(N-1)ρ). Eşik Šidák ile düzeltilir."
-   },
-   "macro": {
-    "os": {
-     "weekly": true,
-     "monthly": false,
-     "monthlyMid": true,
-     "level": "kısmi",
-     "text": "haftalık uçta, aylık değil"
-    },
-    "ob": {
-     "weekly": false,
-     "monthly": false,
-     "monthlyMid": true,
-     "level": "yok",
-     "text": "aylık RSI 45.6 ile ortalarda — makro destek yok"
-    }
-   },
-   "badges": [
-    {
-     "key": "divp",
-     "label": "Pozitif Uyumsuzluk",
-     "tone": "os"
-    },
-    {
-     "key": "divn",
-     "label": "Negatif Uyumsuzluk",
-     "tone": "ob"
-    }
-   ],
-   "divergences": [
-    {
-     "tf": "h1",
-     "tfLabel": "1S",
-     "type": "hidden_bullish",
-     "dir": "bull",
-     "i1": 466,
-     "i2": 477,
-     "t1": 1797663600000,
-     "t2": 1797703200000,
-     "p1": 0.64581,
-     "p2": 0.64584,
-     "r1": 51.6,
-     "r2": 49.6,
-     "barsAgo": 22,
-     "confirmed": true,
-     "confirmT": 1797721200000,
-     "confirmPending": 0,
-     "d1": "2026-12-19",
-     "d2": "2026-12-19",
-     "confirmDate": "2026-12-19"
-    },
-    {
-     "tf": "h1",
-     "tfLabel": "1S",
-     "type": "regular_bearish",
-     "dir": "bear",
-     "i1": 477,
-     "i2": 498,
-     "t1": 1797703200000,
-     "t2": 1797778800000,
-     "p1": 0.64631,
-     "p2": 0.6466,
-     "r1": 49.6,
-     "r2": 34.2,
-     "barsAgo": 1,
-     "confirmed": false,
-     "confirmT": 1797782400000,
-     "confirmPending": 4,
-     "d1": "2026-12-19",
-     "d2": "2026-12-20",
-     "confirmDate": "2026-12-20"
-    },
-    {
-     "tf": "h4",
-     "tfLabel": "4S",
-     "type": "hidden_bearish",
-     "dir": "bear",
-     "i1": 84,
-     "i2": 110,
-     "t1": 1797192000000,
-     "t2": 1797566400000,
-     "p1": 0.65398,
-     "p2": 0.64789,
-     "r1": 44,
-     "r2": 58.2,
-     "barsAgo": 15,
-     "confirmed": true,
-     "confirmT": 1797638400000,
-     "confirmPending": 0,
-     "d1": "2026-12-13",
-     "d2": "2026-12-18",
-     "confirmDate": "2026-12-19"
-    }
-   ],
-   "reversal": {
-    "side": "os",
-    "state": "olasi_donus",
-    "label": "Olası Dönüş",
-    "reasons": [
-     "Pozitif uyumsuzluk oluştu"
-    ],
-    "flags": {
-     "crossUp30": false,
-     "crossUp20": false,
-     "rising3": false,
-     "posDiv": true,
-     "brokeLowerHigh": false,
-     "weeklyUp": false
-    }
-   },
-   "historical": {
-    "extreme": false,
-    "pct": {
-     "d1": 11,
-     "w1": 3.8,
-     "mn": 44
-    }
-   },
-   "pct": {
-    "d1": 11,
-    "w1": 3.8,
-    "mn": 44
-   },
-   "streak": {
-    "d1": 0,
-    "w1": 2,
-    "mn": 0
-   },
-   "enteredAt": {
-    "w1": "2026-11-30"
-   },
-   "lastSeen": {
-    "d1": "2026-12-17",
-    "w1": "2022-10-10",
-    "mn": "2025-03-01"
-   },
-   "last": 0.64582,
-   "dayChange": -0.03,
-   "levels": {
-    "h1": {
-     "20": 0.64535,
-     "30": 0.64573,
-     "40": 0.64589,
-     "50": 0.64603,
-     "60": 0.64625,
-     "70": 0.64662,
-     "80": 0.64735
-    },
-    "h4": {
-     "20": 0.6356,
-     "30": 0.64121,
-     "40": 0.64401,
-     "50": 0.64569,
-     "60": 0.64731,
-     "70": 0.65001,
-     "80": 0.6554
-    },
-    "d1": {
-     "20": 0.62249,
-     "30": 0.64131,
-     "40": 0.64916,
-     "50": 0.65637,
-     "60": 0.66718,
-     "70": 0.68519,
-     "80": 0.72122
-    },
-    "w1": {
-     "20": 0.62513,
-     "30": 0.6559,
-     "40": 0.66983,
-     "50": 0.68935,
-     "60": 0.71862,
-     "70": 0.76741,
-     "80": 0.86499
-    },
-    "mn": {
-     "20": 0.38539,
-     "30": 0.54903,
-     "40": 0.63085,
-     "50": 0.67995,
-     "60": 0.73842,
-     "70": 0.83588,
-     "80": 1.0308
-    }
-   },
-   "pivotLv": {
-    "h1": {
-     "high": {
-      "px": 0.64631,
-      "date": "2026-12-19"
-     },
-     "low": {
-      "px": 0.64584,
-      "date": "2026-12-19"
-     }
-    },
-    "h4": {
-     "high": {
-      "px": 0.64789,
-      "date": "2026-12-18"
-     },
-     "low": {
-      "px": 0.63755,
-      "date": "2026-12-16"
-     }
-    },
-    "d1": {
-     "high": {
-      "px": 0.66808,
-      "date": "2026-11-27"
-     },
-     "low": {
-      "px": 0.65584,
-      "date": "2026-11-25"
-     }
-    },
-    "w1": {
-     "high": {
-      "px": 0.70678,
-      "date": "2026-10-26"
-     },
-     "low": {
-      "px": 0.68654,
-      "date": "2026-06-29"
-     }
-    },
-    "mn": {
-     "high": {
-      "px": 0.72381,
-      "date": "2026-09-01"
-     },
-     "low": {
-      "px": 0.5915,
-      "date": "2025-04-01"
-     }
-    }
-   },
-   "source": "gecmis+canli",
-   "bars": {
-    "h1": 500,
-    "d1": 5005,
-    "w1": 967,
-    "mn": 223
-   },
-   "histFrom": "2008-06-13",
-   "histTo": "2026-12-20",
-   "chg": {
-    "h1": [
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "h4": [
-     -16.7,
-     -1.7,
-     -0.3,
-     -0.1,
-     0
-    ],
-    "d24": [
-     -15.7,
-     -1.7,
      -0.2,
      -0.1,
      0
@@ -845,13 +463,13 @@
    "unit": "pip",
    "rsi": {
     "h1": 49.9,
-    "h4": 40.9,
+    "h4": 40.8,
     "d1": 27.1,
     "w1": 27.3,
     "mn": 42.9
    },
    "rsiClosed": {
-    "h1": 51,
+    "h1": 44.8,
     "h4": 41,
     "d1": 27,
     "w1": 31.5,
@@ -951,15 +569,15 @@
      "tfLabel": "1S",
      "type": "hidden_bullish",
      "dir": "bull",
-     "i1": 456,
-     "i2": 463,
+     "i1": 455,
+     "i2": 462,
      "t1": 1797627600000,
      "t2": 1797652800000,
      "p1": 1.27644,
      "p2": 1.27674,
      "r1": 44.4,
      "r2": 44.3,
-     "barsAgo": 36,
+     "barsAgo": 37,
      "confirmed": true,
      "confirmT": 1797670800000,
      "confirmPending": 0,
@@ -970,19 +588,19 @@
     {
      "tf": "h1",
      "tfLabel": "1S",
-     "type": "hidden_bearish",
+     "type": "regular_bearish",
      "dir": "bear",
-     "i1": 481,
+     "i1": 480,
      "i2": 498,
      "t1": 1797717600000,
-     "t2": 1797778800000,
+     "t2": 1797782400000,
      "p1": 1.27739,
-     "p2": 1.2773,
+     "p2": 1.27743,
      "r1": 46.3,
-     "r2": 51,
+     "r2": 44.8,
      "barsAgo": 1,
      "confirmed": false,
-     "confirmT": 1797782400000,
+     "confirmT": 1797786000000,
      "confirmPending": 4,
      "d1": "2026-12-19",
      "d2": "2026-12-20",
@@ -1094,17 +712,17 @@
     "w1": "2026-12-07",
     "mn": "2026-11-01"
    },
-   "last": 1.27715,
+   "last": 1.27714,
    "dayChange": 0,
    "levels": {
     "h1": {
-     "20": 1.27506,
-     "30": 1.27622,
-     "40": 1.2768,
-     "50": 1.27715,
-     "60": 1.27749,
-     "70": 1.27805,
-     "80": 1.27917
+     "20": 1.2752,
+     "30": 1.27628,
+     "40": 1.27682,
+     "50": 1.27714,
+     "60": 1.27754,
+     "70": 1.27821,
+     "80": 1.27954
     },
     "h4": {
      "20": 1.26749,
@@ -1206,24 +824,24 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     -0.7,
      0,
+     -0.1,
      0,
      0,
      0
     ],
     "h4": [
-     10.5,
-     1.4,
-     0.2,
+     11.5,
+     1.5,
+     0.3,
      0,
      0
     ],
     "d24": [
-     4.6,
-     0.8,
+     3.4,
+     0.4,
      0.1,
-     0,
+     -0.1,
      0
     ],
     "d7": null
@@ -1248,35 +866,35 @@
    "alarm": null
   },
   {
-   "id": "BTCUSD",
-   "name": "BTCUSD",
-   "sym": "BTCUSDT",
-   "p": "bn",
+   "id": "AUDUSD",
+   "name": "AUDUSD",
+   "sym": "AUD/USD",
+   "p": "td",
    "proxy": false,
-   "pip": 1,
-   "unit": "$",
+   "pip": 0.0001,
+   "unit": "pip",
    "rsi": {
-    "h1": 47.2,
-    "h4": 53.5,
-    "d1": 36.5,
-    "w1": 27.3,
-    "mn": 38.1
+    "h1": 46.9,
+    "h4": 52,
+    "d1": 34.2,
+    "w1": 24.8,
+    "mn": 42.6
    },
    "rsiClosed": {
-    "h1": 45.4,
-    "h4": 52.6,
-    "d1": 37.7,
-    "w1": 27.9,
-    "mn": 42.7
+    "h1": 31.8,
+    "h4": 51,
+    "d1": 34.3,
+    "w1": 26.8,
+    "mn": 45.6
    },
    "score": {
-    "os": 37.5,
+    "os": 40.8,
     "ob": 0,
     "coverage": 100,
     "complete": true,
     "missing": [],
-    "osClass": "Normal",
-    "osKey": "normal",
+    "osClass": "Orta",
+    "osKey": "orta",
     "obClass": "Normal",
     "obKey": "normal"
    },
@@ -1286,7 +904,7 @@
      "four5": false,
      "three25": false,
      "macro": false,
-     "w25": false,
+     "w25": true,
      "m30": false,
      "m25": false,
      "any15": false
@@ -1303,19 +921,25 @@
     },
     "available": 5
    },
-   "conditions": [],
+   "conditions": [
+    {
+     "side": "os",
+     "key": "w25",
+     "text": "Haftalık RSI < 25"
+    }
+   ],
    "activeHist": [
     {
      "key": "w_lt30",
      "side": "os",
      "label": "Haftalık RSI < 30",
-     "events": 4,
+     "events": 16,
      "sig": {
       "verdict": "anlamlı değil",
-      "p": 0.11,
-      "z": 1.6,
-      "nEff": 3,
-      "nRaw": 3,
+      "p": 0.99,
+      "z": 0.01,
+      "nEff": 12.8,
+      "nRaw": 14,
       "skipped": false,
       "alphaAdj": 0.000196
      }
@@ -1342,10 +966,15 @@
      "monthly": false,
      "monthlyMid": true,
      "level": "yok",
-     "text": "aylık RSI 42.7 ile ortalarda — makro destek yok"
+     "text": "aylık RSI 45.6 ile ortalarda — makro destek yok"
     }
    },
    "badges": [
+    {
+     "key": "divp",
+     "label": "Pozitif Uyumsuzluk",
+     "tone": "os"
+    },
     {
      "key": "divn",
      "label": "Negatif Uyumsuzluk",
@@ -1356,54 +985,95 @@
     {
      "tf": "h1",
      "tfLabel": "1S",
+     "type": "hidden_bullish",
+     "dir": "bull",
+     "i1": 465,
+     "i2": 476,
+     "t1": 1797663600000,
+     "t2": 1797703200000,
+     "p1": 0.64581,
+     "p2": 0.64584,
+     "r1": 51.6,
+     "r2": 49.6,
+     "barsAgo": 23,
+     "confirmed": true,
+     "confirmT": 1797721200000,
+     "confirmPending": 0,
+     "d1": "2026-12-19",
+     "d2": "2026-12-19",
+     "confirmDate": "2026-12-19"
+    },
+    {
+     "tf": "h1",
+     "tfLabel": "1S",
      "type": "regular_bearish",
      "dir": "bear",
-     "i1": 480,
-     "i2": 496,
-     "t1": 1797714000000,
-     "t2": 1797771600000,
-     "p1": 47333.32,
-     "p2": 47442.16,
-     "r1": 63.1,
-     "r2": 61.5,
-     "barsAgo": 3,
+     "i1": 476,
+     "i2": 497,
+     "t1": 1797703200000,
+     "t2": 1797778800000,
+     "p1": 0.64631,
+     "p2": 0.6466,
+     "r1": 49.6,
+     "r2": 34.2,
+     "barsAgo": 2,
      "confirmed": false,
-     "confirmT": 1797782400000,
-     "confirmPending": 2,
+     "confirmT": 1797786000000,
+     "confirmPending": 3,
      "d1": "2026-12-19",
      "d2": "2026-12-20",
      "confirmDate": "2026-12-20"
+    },
+    {
+     "tf": "h4",
+     "tfLabel": "4S",
+     "type": "hidden_bearish",
+     "dir": "bear",
+     "i1": 84,
+     "i2": 110,
+     "t1": 1797192000000,
+     "t2": 1797566400000,
+     "p1": 0.65398,
+     "p2": 0.64789,
+     "r1": 44,
+     "r2": 58.2,
+     "barsAgo": 15,
+     "confirmed": true,
+     "confirmT": 1797638400000,
+     "confirmPending": 0,
+     "d1": "2026-12-13",
+     "d2": "2026-12-18",
+     "confirmDate": "2026-12-19"
     }
    ],
    "reversal": {
     "side": "os",
-    "state": "momentum_zayif",
-    "label": "Satış Momentumu Zayıflıyor",
+    "state": "olasi_donus",
+    "label": "Olası Dönüş",
     "reasons": [
-     "Son 3 kapanmış günlük mumda RSI yükseliyor",
-     "Haftalık RSI yukarı döndü"
+     "Pozitif uyumsuzluk oluştu"
     ],
     "flags": {
      "crossUp30": false,
      "crossUp20": false,
-     "rising3": true,
-     "posDiv": false,
+     "rising3": false,
+     "posDiv": true,
      "brokeLowerHigh": false,
-     "weeklyUp": true
+     "weeklyUp": false
     }
    },
    "historical": {
     "extreme": false,
     "pct": {
-     "d1": 14.3,
-     "w1": 1.4,
-     "mn": 6.5
+     "d1": 11,
+     "w1": 3.8,
+     "mn": 44
     }
    },
    "pct": {
-    "d1": 14.3,
-    "w1": 1.4,
-    "mn": 6.5
+    "d1": 11,
+    "w1": 3.8,
+    "mn": 44
    },
    "streak": {
     "d1": 0,
@@ -1414,147 +1084,167 @@
     "w1": "2026-11-30"
    },
    "lastSeen": {
-    "d1": "2026-12-18",
-    "w1": "2026-03-02",
-    "mn": "2026-11-01"
+    "d1": "2026-12-17",
+    "w1": "2022-10-10",
+    "mn": "2025-03-01"
    },
-   "last": 46468.41,
-   "dayChange": -1.29,
+   "last": 0.64596,
+   "dayChange": -0.01,
    "levels": {
     "h1": {
-     "20": 43165.12,
-     "30": 45081.83,
-     "40": 46040.18,
-     "50": 46615.19,
-     "60": 47306.35,
-     "70": 48458.3,
-     "80": 50762.19
+     "20": 0.64538,
+     "30": 0.64573,
+     "40": 0.64586,
+     "50": 0.64601,
+     "60": 0.64624,
+     "70": 0.64662,
+     "80": 0.64738
     },
     "h4": {
-     "20": 38846.52,
-     "30": 42900.16,
-     "40": 44926.99,
-     "50": 46143.08,
-     "60": 47239.28,
-     "70": 49066.27,
-     "80": 52720.26
+     "20": 0.6356,
+     "30": 0.64121,
+     "40": 0.64401,
+     "50": 0.64569,
+     "60": 0.64731,
+     "70": 0.65001,
+     "80": 0.6554
     },
     "d1": {
-     "20": 30806.19,
-     "30": 42352.92,
-     "40": 47776.41,
-     "50": 51590.3,
-     "60": 57311.14,
-     "70": 66845.86,
-     "80": 85915.32
+     "20": 0.62249,
+     "30": 0.64131,
+     "40": 0.64916,
+     "50": 0.65637,
+     "60": 0.66718,
+     "70": 0.68519,
+     "80": 0.72122
     },
     "w1": {
-     "20": 27733.05,
-     "30": 49135.7,
-     "40": 57804.4,
-     "50": 69940.58,
-     "60": 88144.85,
-     "70": 118485.3,
-     "80": 179166.2
+     "20": 0.62513,
+     "30": 0.6559,
+     "40": 0.66983,
+     "50": 0.68935,
+     "60": 0.71862,
+     "70": 0.76741,
+     "80": 0.86499
     },
     "mn": {
-     "20": 0,
-     "30": 13097.51,
-     "40": 52234.07,
-     "50": 75716.01,
-     "60": 107249.6,
-     "70": 159805.5,
-     "80": 264917.4
+     "20": 0.38539,
+     "30": 0.54903,
+     "40": 0.63085,
+     "50": 0.67995,
+     "60": 0.73842,
+     "70": 0.83588,
+     "80": 1.0308
     }
    },
    "pivotLv": {
     "h1": {
      "high": {
-      "px": 47333.32,
+      "px": 0.64631,
       "date": "2026-12-19"
      },
      "low": {
-      "px": 46147.98,
-      "date": "2026-12-20"
+      "px": 0.64584,
+      "date": "2026-12-19"
      }
     },
     "h4": {
      "high": {
-      "px": 47478,
-      "date": "2026-12-19"
+      "px": 0.64789,
+      "date": "2026-12-18"
      },
      "low": {
-      "px": 43817.8,
-      "date": "2026-12-18"
+      "px": 0.63755,
+      "date": "2026-12-16"
      }
     },
     "d1": {
      "high": {
-      "px": 81196.01,
-      "date": "2026-11-04"
+      "px": 0.66808,
+      "date": "2026-11-27"
      },
      "low": {
-      "px": 40832.87,
-      "date": "2026-12-05"
+      "px": 0.65584,
+      "date": "2026-11-25"
      }
     },
     "w1": {
      "high": {
-      "px": 87395.67,
-      "date": "2026-09-21"
+      "px": 0.70678,
+      "date": "2026-10-26"
      },
      "low": {
-      "px": 57800.19,
+      "px": 0.68654,
       "date": "2026-06-29"
      }
     },
     "mn": {
      "high": {
-      "px": 87395.67,
+      "px": 0.72381,
       "date": "2026-09-01"
      },
      "low": {
-      "px": 57800.19,
-      "date": "2026-07-01"
+      "px": 0.5915,
+      "date": "2025-04-01"
      }
     }
    },
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
-    "d1": 3413,
-    "w1": 488,
-    "mn": 113
+    "d1": 5005,
+    "w1": 967,
+    "mn": 223
    },
-   "histFrom": "2017-08-17",
+   "histFrom": "2008-06-13",
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     2.1,
-     1.1,
-     0.2,
+     12.7,
+     1,
      0.1,
+     0,
      0
     ],
     "h4": [
-     0.7,
-     -0.8,
+     -4,
+     -0.7,
+     -0.2,
      -0.1,
-     0,
-     -0.1
+     0
     ],
     "d24": [
-     -19.7,
-     -8.4,
-     -1.7,
-     -0.4,
-     -0.3
+     -2.7,
+     -0.6,
+     -0.1,
+     -0.1,
+     0
     ],
     "d7": null
    },
-   "alarms": [],
-   "alarmLabels": [],
-   "alarmSide": null,
+   "alarms": [
+    "w25",
+    "divpos",
+    "divneg"
+   ],
+   "alarmLabels": [
+    {
+     "key": "w25",
+     "side": "os",
+     "text": "Haftalık RSI 25 altına indi"
+    },
+    {
+     "key": "divpos",
+     "side": "os",
+     "text": "Pozitif uyumsuzluk oluştu"
+    },
+    {
+     "key": "divneg",
+     "side": "ob",
+     "text": "Negatif uyumsuzluk oluştu"
+    }
+   ],
+   "alarmSide": "os",
    "alarm": null
   },
   {
@@ -1566,21 +1256,21 @@
    "pip": 0.01,
    "unit": "pip",
    "rsi": {
-    "h1": 39.4,
-    "h4": 36,
-    "d1": 35.1,
-    "w1": 29.7,
-    "mn": 47.8
+    "h1": 34.1,
+    "h4": 34.8,
+    "d1": 34.8,
+    "w1": 29.6,
+    "mn": 47.7
    },
    "rsiClosed": {
-    "h1": 39.2,
+    "h1": 38.8,
     "h4": 36,
     "d1": 35.4,
     "w1": 32.8,
     "mn": 49.2
    },
    "score": {
-    "os": 31.5,
+    "os": 38.5,
     "ob": 0,
     "coverage": 100,
     "complete": true,
@@ -1652,15 +1342,15 @@
      "tfLabel": "1S",
      "type": "hidden_bullish",
      "dir": "bull",
-     "i1": 482,
-     "i2": 489,
+     "i1": 481,
+     "i2": 488,
      "t1": 1797721200000,
      "t2": 1797746400000,
      "p1": 172.49,
      "p2": 172.53,
      "r1": 47.2,
      "r2": 45.5,
-     "barsAgo": 10,
+     "barsAgo": 11,
      "confirmed": true,
      "confirmT": 1797764400000,
      "confirmPending": 0,
@@ -1731,17 +1421,17 @@
     "w1": "2026-12-07",
     "mn": "2020-10-01"
    },
-   "last": 172.56,
-   "dayChange": -0.02,
+   "last": 172.51,
+   "dayChange": -0.05,
    "levels": {
     "h1": {
-     "20": 172.24,
+     "20": 172.27,
      "30": 172.46,
      "40": 172.56,
-     "50": 172.63,
-     "60": 172.73,
-     "70": 172.89,
-     "80": 173.22
+     "50": 172.62,
+     "60": 172.71,
+     "70": 172.87,
+     "80": 173.18
     },
     "h4": {
      "20": 171.47,
@@ -1843,25 +1533,25 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     0.2,
-     0,
-     0,
-     0,
-     0
-    ],
-    "h4": [
-     -5.5,
-     -1.1,
+     -5.3,
+     -1.2,
      -0.3,
      -0.1,
-     0
+     -0.1
+    ],
+    "h4": [
+     -11.3,
+     -2.5,
+     -0.6,
+     -0.2,
+     -0.2
     ],
     "d24": [
-     -7.2,
-     -1.5,
-     -0.5,
-     -0.1,
-     -0.1
+     -10.5,
+     -2.2,
+     -0.7,
+     -0.2,
+     -0.2
     ],
     "d7": null
    },
@@ -1879,30 +1569,30 @@
    "alarm": null
   },
   {
-   "id": "USDJPY",
-   "name": "USDJPY",
-   "sym": "USD/JPY",
-   "p": "td",
+   "id": "BTCUSD",
+   "name": "BTCUSD",
+   "sym": "BTCUSDT",
+   "p": "bn",
    "proxy": false,
-   "pip": 0.01,
-   "unit": "pip",
+   "pip": 1,
+   "unit": "$",
    "rsi": {
-    "h1": 49.6,
-    "h4": 51.9,
-    "d1": 62.7,
-    "w1": 60,
-    "mn": 60.2
+    "h1": 53.9,
+    "h4": 56.9,
+    "d1": 37.2,
+    "w1": 27.5,
+    "mn": 38.2
    },
    "rsiClosed": {
-    "h1": 49.6,
-    "h4": 51.9,
-    "d1": 63.1,
-    "w1": 58.9,
-    "mn": 57.7
+    "h1": 52.4,
+    "h4": 52.6,
+    "d1": 37.7,
+    "w1": 27.9,
+    "mn": 42.7
    },
    "score": {
-    "os": 0,
-    "ob": 25.5,
+    "os": 37.5,
+    "ob": 1.5,
     "coverage": 100,
     "complete": true,
     "missing": [],
@@ -1935,7 +1625,23 @@
     "available": 5
    },
    "conditions": [],
-   "activeHist": [],
+   "activeHist": [
+    {
+     "key": "w_lt30",
+     "side": "os",
+     "label": "Haftalık RSI < 30",
+     "events": 4,
+     "sig": {
+      "verdict": "anlamlı değil",
+      "p": 0.11,
+      "z": 1.6,
+      "nEff": 3,
+      "nRaw": 3,
+      "skipped": false,
+      "alphaAdj": 0.000196
+     }
+    }
+   ],
    "testing": {
     "alpha": 0.05,
     "tests": 262,
@@ -1946,26 +1652,21 @@
    },
    "macro": {
     "os": {
-     "weekly": false,
+     "weekly": true,
      "monthly": false,
      "monthlyMid": true,
-     "level": "yok",
-     "text": "aylık RSI 57.7 ile ortalarda — makro destek yok"
+     "level": "kısmi",
+     "text": "haftalık uçta, aylık değil"
     },
     "ob": {
      "weekly": false,
      "monthly": false,
      "monthlyMid": true,
      "level": "yok",
-     "text": "aylık RSI 57.7 ile ortalarda — makro destek yok"
+     "text": "aylık RSI 42.7 ile ortalarda — makro destek yok"
     }
    },
    "badges": [
-    {
-     "key": "divp",
-     "label": "Pozitif Uyumsuzluk",
-     "tone": "os"
-    },
     {
      "key": "divn",
      "label": "Negatif Uyumsuzluk",
@@ -1976,273 +1677,205 @@
     {
      "tf": "h1",
      "tfLabel": "1S",
-     "type": "hidden_bullish",
-     "dir": "bull",
-     "i1": 481,
-     "i2": 496,
-     "t1": 1797717600000,
-     "t2": 1797771600000,
-     "p1": 161.68,
-     "p2": 161.71,
-     "r1": 55.5,
-     "r2": 49.2,
-     "barsAgo": 3,
-     "confirmed": false,
-     "confirmT": 1797782400000,
-     "confirmPending": 2,
-     "d1": "2026-12-19",
-     "d2": "2026-12-20",
-     "confirmDate": "2026-12-20"
-    },
-    {
-     "tf": "h1",
-     "tfLabel": "1S",
-     "type": "hidden_bearish",
-     "dir": "bear",
-     "i1": 477,
-     "i2": 497,
-     "t1": 1797703200000,
-     "t2": 1797775200000,
-     "p1": 161.81,
-     "p2": 161.8,
-     "r1": 55.2,
-     "r2": 55.7,
-     "barsAgo": 2,
-     "confirmed": false,
-     "confirmT": 1797782400000,
-     "confirmPending": 3,
-     "d1": "2026-12-19",
-     "d2": "2026-12-20",
-     "confirmDate": "2026-12-20"
-    },
-    {
-     "tf": "d1",
-     "tfLabel": "1G",
-     "type": "hidden_bullish",
-     "dir": "bull",
-     "i1": 4992,
-     "i2": 5002,
-     "t1": 1796688000000,
-     "t2": 1797552000000,
-     "p1": 160.14,
-     "p2": 160.79,
-     "r1": 65.3,
-     "r2": 61.9,
-     "barsAgo": 2,
-     "confirmed": false,
-     "confirmT": 1797724800000,
-     "confirmPending": 3,
-     "d1": "2026-12-08",
-     "d2": "2026-12-18",
-     "confirmDate": "2026-12-20"
-    },
-    {
-     "tf": "mn",
-     "tfLabel": "1A",
      "type": "regular_bearish",
      "dir": "bear",
-     "i1": 200,
-     "i2": 218,
-     "t1": 1735689600000,
-     "t2": 1782864000000,
-     "p1": 158.88,
-     "p2": 164.09,
-     "r1": 58.8,
-     "r2": 56.3,
-     "barsAgo": 5,
-     "confirmed": true,
-     "confirmT": 1790812800000,
-     "confirmPending": 0,
-     "d1": "2025-01-01",
-     "d2": "2026-07-01",
-     "confirmDate": "2026-10-01"
+     "i1": 479,
+     "i2": 495,
+     "t1": 1797714000000,
+     "t2": 1797771600000,
+     "p1": 47333.32,
+     "p2": 47442.16,
+     "r1": 63.1,
+     "r2": 61.5,
+     "barsAgo": 4,
+     "confirmed": false,
+     "confirmT": 1797786000000,
+     "confirmPending": 1,
+     "d1": "2026-12-19",
+     "d2": "2026-12-20",
+     "confirmDate": "2026-12-20"
     }
    ],
    "reversal": {
-    "side": "ob",
-    "state": "olasi_donus_a",
-    "label": "Olası Dönüş",
+    "side": "os",
+    "state": "momentum_zayif",
+    "label": "Satış Momentumu Zayıflıyor",
     "reasons": [
-     "Negatif uyumsuzluk oluştu"
+     "Son 3 kapanmış günlük mumda RSI yükseliyor",
+     "Haftalık RSI yukarı döndü"
     ],
     "flags": {
-     "crossDown70": false,
-     "crossDown80": false,
-     "falling3": false,
-     "negDiv": true,
-     "brokeHigherLow": false,
-     "weeklyDown": false
+     "crossUp30": false,
+     "crossUp20": false,
+     "rising3": true,
+     "posDiv": false,
+     "brokeLowerHigh": false,
+     "weeklyUp": true
     }
    },
    "historical": {
     "extreme": false,
     "pct": {
-     "d1": 82,
-     "w1": 70.5,
-     "mn": 61.7
+     "d1": 14.3,
+     "w1": 1.4,
+     "mn": 6.5
     }
    },
    "pct": {
-    "d1": 82,
-    "w1": 70.5,
-    "mn": 61.7
+    "d1": 14.3,
+    "w1": 1.4,
+    "mn": 6.5
    },
    "streak": {
     "d1": 0,
-    "w1": 0,
+    "w1": 2,
     "mn": 0
    },
-   "enteredAt": {},
+   "enteredAt": {
+    "w1": "2026-11-30"
+   },
    "lastSeen": {
-    "d1": "2026-12-16",
-    "w1": "2026-12-07",
+    "d1": "2026-12-18",
+    "w1": "2026-03-02",
     "mn": "2026-11-01"
    },
-   "last": 161.76,
-   "dayChange": -0.02,
+   "last": 46841.47,
+   "dayChange": -0.5,
    "levels": {
     "h1": {
-     "20": 161.4,
-     "30": 161.6,
-     "40": 161.7,
-     "50": 161.77,
-     "60": 161.83,
-     "70": 161.93,
-     "80": 162.14
+     "20": 42380.47,
+     "30": 44738.7,
+     "40": 45917.82,
+     "50": 46625.29,
+     "60": 47267.09,
+     "70": 48336.75,
+     "80": 50476.08
     },
     "h4": {
-     "20": 160.31,
-     "30": 161.1,
-     "40": 161.49,
-     "50": 161.73,
-     "60": 161.95,
-     "70": 162.31,
-     "80": 163.04
+     "20": 38846.52,
+     "30": 42900.16,
+     "40": 44926.99,
+     "50": 46143.08,
+     "60": 47239.28,
+     "70": 49066.27,
+     "80": 52720.26
     },
     "d1": {
-     "20": 153.74,
-     "30": 157.67,
-     "40": 159.63,
-     "50": 160.81,
-     "60": 161.6,
-     "70": 162.65,
-     "80": 164.95
+     "20": 30806.19,
+     "30": 42352.92,
+     "40": 47776.41,
+     "50": 51590.3,
+     "60": 57311.14,
+     "70": 66845.86,
+     "80": 85915.32
     },
     "w1": {
-     "20": 132.12,
-     "30": 146.88,
-     "40": 154.26,
-     "50": 158.68,
-     "60": 161.77,
-     "70": 166.91,
-     "80": 177.2
+     "20": 27733.05,
+     "30": 49135.7,
+     "40": 57804.4,
+     "50": 69940.58,
+     "60": 88144.85,
+     "70": 118485.3,
+     "80": 179166.2
     },
     "mn": {
-     "20": 90.29,
-     "30": 125.59,
-     "40": 143.25,
-     "50": 153.84,
-     "60": 161.59,
-     "70": 174.52,
-     "80": 200.38
+     "20": 0,
+     "30": 13097.51,
+     "40": 52234.07,
+     "50": 75716.01,
+     "60": 107249.6,
+     "70": 159805.5,
+     "80": 264917.4
     }
    },
    "pivotLv": {
     "h1": {
      "high": {
-      "px": 161.81,
+      "px": 47333.32,
       "date": "2026-12-19"
      },
      "low": {
-      "px": 161.68,
-      "date": "2026-12-19"
+      "px": 46147.98,
+      "date": "2026-12-20"
      }
     },
     "h4": {
      "high": {
-      "px": 161.89,
+      "px": 47478,
       "date": "2026-12-19"
      },
      "low": {
-      "px": 160.79,
+      "px": 43817.8,
       "date": "2026-12-18"
      }
     },
     "d1": {
      "high": {
-      "px": 161.48,
-      "date": "2026-12-02"
+      "px": 81196.01,
+      "date": "2026-11-04"
      },
      "low": {
-      "px": 160.14,
-      "date": "2026-12-08"
+      "px": 40832.87,
+      "date": "2026-12-05"
      }
     },
     "w1": {
      "high": {
-      "px": 160.4,
-      "date": "2026-08-31"
+      "px": 87395.67,
+      "date": "2026-09-21"
      },
      "low": {
-      "px": 156.07,
-      "date": "2026-10-19"
+      "px": 57800.19,
+      "date": "2026-06-29"
      }
     },
     "mn": {
      "high": {
-      "px": 164.09,
-      "date": "2026-07-01"
+      "px": 87395.67,
+      "date": "2026-09-01"
      },
      "low": {
-      "px": 152.38,
-      "date": "2026-09-01"
+      "px": 57800.19,
+      "date": "2026-07-01"
      }
     }
    },
    "source": "gecmis+canli",
    "bars": {
     "h1": 500,
-    "d1": 5005,
-    "w1": 971,
-    "mn": 224
+    "d1": 3413,
+    "w1": 488,
+    "mn": 113
    },
-   "histFrom": "2008-05-14",
+   "histFrom": "2017-08-17",
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     0.1,
-     0,
-     0,
-     0,
-     0
+     6.7,
+     3.4,
+     0.7,
+     0.2,
+     0.1
     ],
     "h4": [
-     4.3,
-     1,
-     0.4,
-     0.1,
-     0
+     -7.5,
+     -1.9,
+     -0.5,
+     -0.1,
+     -0.1
     ],
     "d24": [
-     -6.5,
-     -1.3,
+     -6.6,
+     -2.9,
      -0.4,
      -0.1,
-     0
+     -0.1
     ],
     "d7": null
    },
-   "alarms": [
-    "divneg"
-   ],
-   "alarmLabels": [
-    {
-     "key": "divneg",
-     "side": "ob",
-     "text": "Negatif uyumsuzluk oluştu"
-    }
-   ],
-   "alarmSide": "os",
+   "alarms": [],
+   "alarmLabels": [],
+   "alarmSide": null,
    "alarm": null
   },
   {
@@ -2588,342 +2221,6 @@
    "alarm": null
   },
   {
-   "id": "ETHUSD",
-   "name": "ETHUSD",
-   "sym": "ETHUSDT",
-   "p": "bn",
-   "proxy": false,
-   "pip": 0.1,
-   "unit": "$",
-   "rsi": {
-    "h1": 44.9,
-    "h4": 58.2,
-    "d1": 48.3,
-    "w1": 33.6,
-    "mn": 41.4
-   },
-   "rsiClosed": {
-    "h1": 43,
-    "h4": 57.7,
-    "d1": 50.5,
-    "w1": 30.8,
-    "mn": 42.4
-   },
-   "score": {
-    "os": 21,
-    "ob": 1.5,
-    "coverage": 100,
-    "complete": true,
-    "missing": [],
-    "osClass": "Normal",
-    "osKey": "normal",
-    "obClass": "Normal",
-    "obKey": "normal"
-   },
-   "flags": {
-    "os": {
-     "all5": false,
-     "four5": false,
-     "three25": false,
-     "macro": false,
-     "w25": false,
-     "m30": false,
-     "m25": false,
-     "any15": false
-    },
-    "ob": {
-     "all5": false,
-     "four5": false,
-     "three75": false,
-     "macro": false,
-     "w75": false,
-     "m70": false,
-     "m75": false,
-     "any85": false
-    },
-    "available": 5
-   },
-   "conditions": [],
-   "activeHist": [],
-   "testing": {
-    "alpha": 0.05,
-    "tests": 262,
-    "alphaAdj": 0.000196,
-    "familywise": 1,
-    "sigHorizon": 30,
-    "note": "ρ, olay pencerelerinin ortalama çift örtüşmesidir; Neff = N/(1+(N-1)ρ). Eşik Šidák ile düzeltilir."
-   },
-   "macro": {
-    "os": {
-     "weekly": false,
-     "monthly": false,
-     "monthlyMid": true,
-     "level": "yok",
-     "text": "aylık RSI 42.4 ile ortalarda — makro destek yok"
-    },
-    "ob": {
-     "weekly": false,
-     "monthly": false,
-     "monthlyMid": true,
-     "level": "yok",
-     "text": "aylık RSI 42.4 ile ortalarda — makro destek yok"
-    }
-   },
-   "badges": [
-    {
-     "key": "divp",
-     "label": "Pozitif Uyumsuzluk",
-     "tone": "os"
-    },
-    {
-     "key": "divn",
-     "label": "Negatif Uyumsuzluk",
-     "tone": "ob"
-    }
-   ],
-   "divergences": [
-    {
-     "tf": "h1",
-     "tfLabel": "1S",
-     "type": "hidden_bullish",
-     "dir": "bull",
-     "i1": 476,
-     "i2": 486,
-     "t1": 1797699600000,
-     "t2": 1797735600000,
-     "p1": 1531.21,
-     "p2": 1534.27,
-     "r1": 53.6,
-     "r2": 50.6,
-     "barsAgo": 13,
-     "confirmed": true,
-     "confirmT": 1797753600000,
-     "confirmPending": 0,
-     "d1": "2026-12-19",
-     "d2": "2026-12-20",
-     "confirmDate": "2026-12-20"
-    },
-    {
-     "tf": "h4",
-     "tfLabel": "4S",
-     "type": "regular_bullish",
-     "dir": "bull",
-     "i1": 93,
-     "i2": 101,
-     "t1": 1797321600000,
-     "t2": 1797436800000,
-     "p1": 1351.2,
-     "p2": 1304.55,
-     "r1": 36.6,
-     "r2": 38.9,
-     "barsAgo": 24,
-     "confirmed": true,
-     "confirmT": 1797508800000,
-     "confirmPending": 0,
-     "d1": "2026-12-15",
-     "d2": "2026-12-16",
-     "confirmDate": "2026-12-17"
-    },
-    {
-     "tf": "d1",
-     "tfLabel": "1G",
-     "type": "hidden_bearish",
-     "dir": "bear",
-     "i1": 3385,
-     "i2": 3411,
-     "t1": 1795392000000,
-     "t2": 1797638400000,
-     "p1": 1845.07,
-     "p2": 1589.97,
-     "r1": 29.2,
-     "r2": 50.5,
-     "barsAgo": 1,
-     "confirmed": false,
-     "confirmT": 1797724800000,
-     "confirmPending": 4,
-     "d1": "2026-11-23",
-     "d2": "2026-12-19",
-     "confirmDate": "2026-12-20"
-    }
-   ],
-   "reversal": {
-    "side": null,
-    "state": "notr",
-    "label": "Nötr",
-    "reasons": []
-   },
-   "historical": {
-    "extreme": false,
-    "pct": {
-     "d1": 51.7,
-     "w1": 2.6,
-     "mn": 2
-    }
-   },
-   "pct": {
-    "d1": 51.7,
-    "w1": 2.6,
-    "mn": 2
-   },
-   "streak": {
-    "d1": 0,
-    "w1": 0,
-    "mn": 0
-   },
-   "enteredAt": {},
-   "lastSeen": {
-    "d1": "2026-11-04",
-    "w1": "2026-11-30",
-    "mn": "2026-06-01"
-   },
-   "last": 1537.06,
-   "dayChange": -1.72,
-   "levels": {
-    "h1": {
-     "20": 1427.41,
-     "30": 1493.78,
-     "40": 1526.97,
-     "50": 1546.88,
-     "60": 1573.27,
-     "70": 1617.26,
-     "80": 1705.22
-    },
-    "h4": {
-     "20": 1107.01,
-     "30": 1324.86,
-     "40": 1433.79,
-     "50": 1499.15,
-     "60": 1547.12,
-     "70": 1627.07,
-     "80": 1786.96
-    },
-    "d1": {
-     "20": 671.53,
-     "30": 1164.29,
-     "40": 1410.67,
-     "50": 1558.5,
-     "60": 1703.57,
-     "70": 1945.35,
-     "80": 2428.92
-    },
-    "w1": {
-     "20": 595.75,
-     "30": 1424.32,
-     "40": 1715.69,
-     "50": 2087.18,
-     "60": 2644.41,
-     "70": 3573.13,
-     "80": 5430.57
-    },
-    "mn": {
-     "20": 0,
-     "30": 0,
-     "40": 1346.54,
-     "50": 2465.21,
-     "60": 3983.73,
-     "70": 6514.6,
-     "80": 11576.34
-    }
-   },
-   "pivotLv": {
-    "h1": {
-     "high": {
-      "px": 1570.15,
-      "date": "2026-12-20"
-     },
-     "low": {
-      "px": 1534.27,
-      "date": "2026-12-20"
-     }
-    },
-    "h4": {
-     "high": {
-      "px": 1589.97,
-      "date": "2026-12-19"
-     },
-     "low": {
-      "px": 1304.55,
-      "date": "2026-12-16"
-     }
-    },
-    "d1": {
-     "high": {
-      "px": 1845.07,
-      "date": "2026-11-23"
-     },
-     "low": {
-      "px": 1243.2,
-      "date": "2026-12-05"
-     }
-    },
-    "w1": {
-     "high": {
-      "px": 2807.34,
-      "date": "2026-09-21"
-     },
-     "low": {
-      "px": 1505.68,
-      "date": "2026-06-01"
-     }
-    },
-    "mn": {
-     "high": {
-      "px": 2807.34,
-      "date": "2026-09-01"
-     },
-     "low": {
-      "px": 1505.68,
-      "date": "2026-06-01"
-     }
-    }
-   },
-   "source": "gecmis+canli",
-   "bars": {
-    "h1": 500,
-    "d1": 3413,
-    "w1": 488,
-    "mn": 113
-   },
-   "histFrom": "2017-08-17",
-   "histTo": "2026-12-20",
-   "chg": {
-    "h1": [
-     3.2,
-     1.1,
-     0.5,
-     0.2,
-     0
-    ],
-    "h4": [
-     -10.4,
-     -4.5,
-     -1.3,
-     -0.7,
-     -0.1
-    ],
-    "d24": [
-     -22,
-     -9.5,
-     -2.2,
-     -1.1,
-     -0.2
-    ],
-    "d7": null
-   },
-   "alarms": [
-    "divpos"
-   ],
-   "alarmLabels": [
-    {
-     "key": "divpos",
-     "side": "os",
-     "text": "Pozitif uyumsuzluk oluştu"
-    }
-   ],
-   "alarmSide": "os",
-   "alarm": null
-  },
-  {
    "id": "GBPJPY",
    "name": "GBPJPY",
    "sym": "GBP/JPY",
@@ -2932,21 +2229,21 @@
    "pip": 0.01,
    "unit": "pip",
    "rsi": {
-    "h1": 49.7,
-    "h4": 43.2,
-    "d1": 34.3,
-    "w1": 39.7,
+    "h1": 42.2,
+    "h4": 41.6,
+    "d1": 33.9,
+    "w1": 39.6,
     "mn": 53.7
    },
    "rsiClosed": {
-    "h1": 50.4,
+    "h1": 45,
     "h4": 43.4,
     "d1": 34.4,
     "w1": 44.1,
     "mn": 55.7
    },
    "score": {
-    "os": 20.5,
+    "os": 21.3,
     "ob": 0,
     "coverage": 100,
     "complete": true,
@@ -3023,15 +2320,15 @@
      "tfLabel": "1S",
      "type": "hidden_bullish",
      "dir": "bull",
-     "i1": 458,
-     "i2": 480,
+     "i1": 457,
+     "i2": 479,
      "t1": 1797634800000,
      "t2": 1797714000000,
      "p1": 206.35,
      "p2": 206.52,
      "r1": 49.8,
      "r2": 48.1,
-     "barsAgo": 19,
+     "barsAgo": 20,
      "confirmed": true,
      "confirmT": 1797732000000,
      "confirmPending": 0,
@@ -3044,15 +2341,15 @@
      "tfLabel": "1S",
      "type": "regular_bearish",
      "dir": "bear",
-     "i1": 487,
-     "i2": 494,
+     "i1": 486,
+     "i2": 493,
      "t1": 1797739200000,
      "t2": 1797764400000,
      "p1": 206.65,
      "p2": 206.71,
      "r1": 50.8,
      "r2": 40.3,
-     "barsAgo": 5,
+     "barsAgo": 6,
      "confirmed": true,
      "confirmT": 1797782400000,
      "confirmPending": 0,
@@ -3143,17 +2440,17 @@
     "w1": "2026-12-07",
     "mn": "2026-10-01"
    },
-   "last": 206.6,
-   "dayChange": -0.01,
+   "last": 206.53,
+   "dayChange": -0.04,
    "levels": {
     "h1": {
-     "20": 206.01,
-     "30": 206.33,
+     "20": 206.05,
+     "30": 206.35,
      "40": 206.5,
-     "50": 206.6,
-     "60": 206.69,
-     "70": 206.86,
-     "80": 207.18
+     "50": 206.59,
+     "60": 206.71,
+     "70": 206.89,
+     "80": 207.27
     },
     "h4": {
      "20": 204.63,
@@ -3255,24 +2552,24 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
+     -7.5,
+     -1.6,
+     -0.4,
      -0.1,
-     0,
-     0,
-     0,
      0
     ],
     "h4": [
-     9.3,
-     2.1,
-     0.4,
-     0.1,
+     1.7,
+     0.5,
+     0,
+     0,
      0
     ],
     "d24": [
-     -1.7,
-     0.1,
+     -9.5,
+     -1.6,
+     -0.6,
      -0.2,
-     -0.1,
      -0.1
     ],
     "d7": null
@@ -3297,6 +2594,352 @@
    "alarm": null
   },
   {
+   "id": "USDJPY",
+   "name": "USDJPY",
+   "sym": "USD/JPY",
+   "p": "td",
+   "proxy": false,
+   "pip": 0.01,
+   "unit": "pip",
+   "rsi": {
+    "h1": 40.8,
+    "h4": 49.2,
+    "d1": 61.8,
+    "w1": 59.9,
+    "mn": 60.1
+   },
+   "rsiClosed": {
+    "h1": 47.7,
+    "h4": 51.9,
+    "d1": 63.1,
+    "w1": 58.9,
+    "mn": 57.7
+   },
+   "score": {
+    "os": 0.8,
+    "ob": 21,
+    "coverage": 100,
+    "complete": true,
+    "missing": [],
+    "osClass": "Normal",
+    "osKey": "normal",
+    "obClass": "Normal",
+    "obKey": "normal"
+   },
+   "flags": {
+    "os": {
+     "all5": false,
+     "four5": false,
+     "three25": false,
+     "macro": false,
+     "w25": false,
+     "m30": false,
+     "m25": false,
+     "any15": false
+    },
+    "ob": {
+     "all5": false,
+     "four5": false,
+     "three75": false,
+     "macro": false,
+     "w75": false,
+     "m70": false,
+     "m75": false,
+     "any85": false
+    },
+    "available": 5
+   },
+   "conditions": [],
+   "activeHist": [],
+   "testing": {
+    "alpha": 0.05,
+    "tests": 262,
+    "alphaAdj": 0.000196,
+    "familywise": 1,
+    "sigHorizon": 30,
+    "note": "ρ, olay pencerelerinin ortalama çift örtüşmesidir; Neff = N/(1+(N-1)ρ). Eşik Šidák ile düzeltilir."
+   },
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 57.7 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 57.7 ile ortalarda — makro destek yok"
+    }
+   },
+   "badges": [
+    {
+     "key": "divp",
+     "label": "Pozitif Uyumsuzluk",
+     "tone": "os"
+    },
+    {
+     "key": "divn",
+     "label": "Negatif Uyumsuzluk",
+     "tone": "ob"
+    }
+   ],
+   "divergences": [
+    {
+     "tf": "h1",
+     "tfLabel": "1S",
+     "type": "hidden_bearish",
+     "dir": "bear",
+     "i1": 476,
+     "i2": 496,
+     "t1": 1797703200000,
+     "t2": 1797775200000,
+     "p1": 161.81,
+     "p2": 161.8,
+     "r1": 55.2,
+     "r2": 55.7,
+     "barsAgo": 3,
+     "confirmed": false,
+     "confirmT": 1797786000000,
+     "confirmPending": 2,
+     "d1": "2026-12-19",
+     "d2": "2026-12-20",
+     "confirmDate": "2026-12-20"
+    },
+    {
+     "tf": "d1",
+     "tfLabel": "1G",
+     "type": "hidden_bullish",
+     "dir": "bull",
+     "i1": 4992,
+     "i2": 5002,
+     "t1": 1796688000000,
+     "t2": 1797552000000,
+     "p1": 160.14,
+     "p2": 160.79,
+     "r1": 65.3,
+     "r2": 61.9,
+     "barsAgo": 2,
+     "confirmed": false,
+     "confirmT": 1797724800000,
+     "confirmPending": 3,
+     "d1": "2026-12-08",
+     "d2": "2026-12-18",
+     "confirmDate": "2026-12-20"
+    },
+    {
+     "tf": "mn",
+     "tfLabel": "1A",
+     "type": "regular_bearish",
+     "dir": "bear",
+     "i1": 200,
+     "i2": 218,
+     "t1": 1735689600000,
+     "t2": 1782864000000,
+     "p1": 158.88,
+     "p2": 164.09,
+     "r1": 58.8,
+     "r2": 56.3,
+     "barsAgo": 5,
+     "confirmed": true,
+     "confirmT": 1790812800000,
+     "confirmPending": 0,
+     "d1": "2025-01-01",
+     "d2": "2026-07-01",
+     "confirmDate": "2026-10-01"
+    }
+   ],
+   "reversal": {
+    "side": "ob",
+    "state": "olasi_donus_a",
+    "label": "Olası Dönüş",
+    "reasons": [
+     "Negatif uyumsuzluk oluştu"
+    ],
+    "flags": {
+     "crossDown70": false,
+     "crossDown80": false,
+     "falling3": false,
+     "negDiv": true,
+     "brokeHigherLow": false,
+     "weeklyDown": false
+    }
+   },
+   "historical": {
+    "extreme": false,
+    "pct": {
+     "d1": 82,
+     "w1": 70.5,
+     "mn": 61.7
+    }
+   },
+   "pct": {
+    "d1": 82,
+    "w1": 70.5,
+    "mn": 61.7
+   },
+   "streak": {
+    "d1": 0,
+    "w1": 0,
+    "mn": 0
+   },
+   "enteredAt": {},
+   "lastSeen": {
+    "d1": "2026-12-16",
+    "w1": "2026-12-07",
+    "mn": "2026-11-01"
+   },
+   "last": 161.71,
+   "dayChange": -0.05,
+   "levels": {
+    "h1": {
+     "20": 161.42,
+     "30": 161.61,
+     "40": 161.71,
+     "50": 161.76,
+     "60": 161.83,
+     "70": 161.93,
+     "80": 162.14
+    },
+    "h4": {
+     "20": 160.31,
+     "30": 161.1,
+     "40": 161.49,
+     "50": 161.73,
+     "60": 161.95,
+     "70": 162.31,
+     "80": 163.04
+    },
+    "d1": {
+     "20": 153.74,
+     "30": 157.67,
+     "40": 159.63,
+     "50": 160.81,
+     "60": 161.6,
+     "70": 162.65,
+     "80": 164.95
+    },
+    "w1": {
+     "20": 132.12,
+     "30": 146.88,
+     "40": 154.26,
+     "50": 158.68,
+     "60": 161.77,
+     "70": 166.91,
+     "80": 177.2
+    },
+    "mn": {
+     "20": 90.29,
+     "30": 125.59,
+     "40": 143.25,
+     "50": 153.84,
+     "60": 161.59,
+     "70": 174.52,
+     "80": 200.38
+    }
+   },
+   "pivotLv": {
+    "h1": {
+     "high": {
+      "px": 161.81,
+      "date": "2026-12-19"
+     },
+     "low": {
+      "px": 161.68,
+      "date": "2026-12-19"
+     }
+    },
+    "h4": {
+     "high": {
+      "px": 161.89,
+      "date": "2026-12-19"
+     },
+     "low": {
+      "px": 160.79,
+      "date": "2026-12-18"
+     }
+    },
+    "d1": {
+     "high": {
+      "px": 161.48,
+      "date": "2026-12-02"
+     },
+     "low": {
+      "px": 160.14,
+      "date": "2026-12-08"
+     }
+    },
+    "w1": {
+     "high": {
+      "px": 160.4,
+      "date": "2026-08-31"
+     },
+     "low": {
+      "px": 156.07,
+      "date": "2026-10-19"
+     }
+    },
+    "mn": {
+     "high": {
+      "px": 164.09,
+      "date": "2026-07-01"
+     },
+     "low": {
+      "px": 152.38,
+      "date": "2026-09-01"
+     }
+    }
+   },
+   "source": "gecmis+canli",
+   "bars": {
+    "h1": 500,
+    "d1": 5005,
+    "w1": 971,
+    "mn": 224
+   },
+   "histFrom": "2008-05-14",
+   "histTo": "2026-12-20",
+   "chg": {
+    "h1": [
+     -8.8,
+     -2.7,
+     -0.9,
+     -0.1,
+     -0.1
+    ],
+    "h4": [
+     -3.9,
+     -1.5,
+     -0.5,
+     0,
+     0
+    ],
+    "d24": [
+     -15.7,
+     -4.2,
+     -1.4,
+     -0.2,
+     -0.1
+    ],
+    "d7": null
+   },
+   "alarms": [
+    "divneg"
+   ],
+   "alarmLabels": [
+    {
+     "key": "divneg",
+     "side": "ob",
+     "text": "Negatif uyumsuzluk oluştu"
+    }
+   ],
+   "alarmSide": "os",
+   "alarm": null
+  },
+  {
    "id": "USDCAD",
    "name": "USDCAD",
    "sym": "USD/CAD",
@@ -3305,14 +2948,14 @@
    "pip": 0.0001,
    "unit": "pip",
    "rsi": {
-    "h1": 50,
-    "h4": 49.5,
+    "h1": 48.9,
+    "h4": 49.3,
     "d1": 62,
     "w1": 63.8,
     "mn": 59
    },
    "rsiClosed": {
-    "h1": 48.9,
+    "h1": 49.5,
     "h4": 49.3,
     "d1": 62,
     "w1": 62.4,
@@ -3495,17 +3138,17 @@
     "w1": "2026-11-16",
     "mn": "2026-09-01"
    },
-   "last": 1.44277,
+   "last": 1.44275,
    "dayChange": 0,
    "levels": {
     "h1": {
-     "20": 1.44142,
-     "30": 1.44217,
-     "40": 1.44254,
+     "20": 1.44149,
+     "30": 1.4422,
+     "40": 1.44256,
      "50": 1.44277,
-     "60": 1.443,
-     "70": 1.4434,
-     "80": 1.44418
+     "60": 1.44299,
+     "70": 1.44335,
+     "80": 1.44408
     },
     "h4": {
      "20": 1.43204,
@@ -3607,22 +3250,22 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     3,
-     0.4,
+     -1.1,
+     -0.2,
      0,
      0,
      0
     ],
     "h4": [
-     2.6,
-     0.3,
+     1.5,
+     0.1,
      0,
      0,
      0
     ],
     "d24": [
-     1,
-     -0.4,
+     0.7,
+     -0.5,
      -0.1,
      0,
      -0.1
@@ -3637,6 +3280,342 @@
      "key": "divneg",
      "side": "ob",
      "text": "Negatif uyumsuzluk oluştu"
+    }
+   ],
+   "alarmSide": "os",
+   "alarm": null
+  },
+  {
+   "id": "ETHUSD",
+   "name": "ETHUSD",
+   "sym": "ETHUSDT",
+   "p": "bn",
+   "proxy": false,
+   "pip": 0.1,
+   "unit": "$",
+   "rsi": {
+    "h1": 51.1,
+    "h4": 60.3,
+    "d1": 49.2,
+    "w1": 34.1,
+    "mn": 41.5
+   },
+   "rsiClosed": {
+    "h1": 48.4,
+    "h4": 57.7,
+    "d1": 50.5,
+    "w1": 30.8,
+    "mn": 42.4
+   },
+   "score": {
+    "os": 20.3,
+    "ob": 3,
+    "coverage": 100,
+    "complete": true,
+    "missing": [],
+    "osClass": "Normal",
+    "osKey": "normal",
+    "obClass": "Normal",
+    "obKey": "normal"
+   },
+   "flags": {
+    "os": {
+     "all5": false,
+     "four5": false,
+     "three25": false,
+     "macro": false,
+     "w25": false,
+     "m30": false,
+     "m25": false,
+     "any15": false
+    },
+    "ob": {
+     "all5": false,
+     "four5": false,
+     "three75": false,
+     "macro": false,
+     "w75": false,
+     "m70": false,
+     "m75": false,
+     "any85": false
+    },
+    "available": 5
+   },
+   "conditions": [],
+   "activeHist": [],
+   "testing": {
+    "alpha": 0.05,
+    "tests": 262,
+    "alphaAdj": 0.000196,
+    "familywise": 1,
+    "sigHorizon": 30,
+    "note": "ρ, olay pencerelerinin ortalama çift örtüşmesidir; Neff = N/(1+(N-1)ρ). Eşik Šidák ile düzeltilir."
+   },
+   "macro": {
+    "os": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 42.4 ile ortalarda — makro destek yok"
+    },
+    "ob": {
+     "weekly": false,
+     "monthly": false,
+     "monthlyMid": true,
+     "level": "yok",
+     "text": "aylık RSI 42.4 ile ortalarda — makro destek yok"
+    }
+   },
+   "badges": [
+    {
+     "key": "divp",
+     "label": "Pozitif Uyumsuzluk",
+     "tone": "os"
+    },
+    {
+     "key": "divn",
+     "label": "Negatif Uyumsuzluk",
+     "tone": "ob"
+    }
+   ],
+   "divergences": [
+    {
+     "tf": "h1",
+     "tfLabel": "1S",
+     "type": "hidden_bullish",
+     "dir": "bull",
+     "i1": 475,
+     "i2": 485,
+     "t1": 1797699600000,
+     "t2": 1797735600000,
+     "p1": 1531.21,
+     "p2": 1534.27,
+     "r1": 53.6,
+     "r2": 50.6,
+     "barsAgo": 14,
+     "confirmed": true,
+     "confirmT": 1797753600000,
+     "confirmPending": 0,
+     "d1": "2026-12-19",
+     "d2": "2026-12-20",
+     "confirmDate": "2026-12-20"
+    },
+    {
+     "tf": "h4",
+     "tfLabel": "4S",
+     "type": "regular_bullish",
+     "dir": "bull",
+     "i1": 93,
+     "i2": 101,
+     "t1": 1797321600000,
+     "t2": 1797436800000,
+     "p1": 1351.2,
+     "p2": 1304.55,
+     "r1": 36.6,
+     "r2": 38.9,
+     "barsAgo": 24,
+     "confirmed": true,
+     "confirmT": 1797508800000,
+     "confirmPending": 0,
+     "d1": "2026-12-15",
+     "d2": "2026-12-16",
+     "confirmDate": "2026-12-17"
+    },
+    {
+     "tf": "d1",
+     "tfLabel": "1G",
+     "type": "hidden_bearish",
+     "dir": "bear",
+     "i1": 3385,
+     "i2": 3411,
+     "t1": 1795392000000,
+     "t2": 1797638400000,
+     "p1": 1845.07,
+     "p2": 1589.97,
+     "r1": 29.2,
+     "r2": 50.5,
+     "barsAgo": 1,
+     "confirmed": false,
+     "confirmT": 1797724800000,
+     "confirmPending": 4,
+     "d1": "2026-11-23",
+     "d2": "2026-12-19",
+     "confirmDate": "2026-12-20"
+    }
+   ],
+   "reversal": {
+    "side": null,
+    "state": "notr",
+    "label": "Nötr",
+    "reasons": []
+   },
+   "historical": {
+    "extreme": false,
+    "pct": {
+     "d1": 51.7,
+     "w1": 2.6,
+     "mn": 2
+    }
+   },
+   "pct": {
+    "d1": 51.7,
+    "w1": 2.6,
+    "mn": 2
+   },
+   "streak": {
+    "d1": 0,
+    "w1": 0,
+    "mn": 0
+   },
+   "enteredAt": {},
+   "lastSeen": {
+    "d1": "2026-11-04",
+    "w1": "2026-11-30",
+    "mn": "2026-06-01"
+   },
+   "last": 1548.81,
+   "dayChange": -0.97,
+   "levels": {
+    "h1": {
+     "20": 1408.9,
+     "30": 1485.43,
+     "40": 1523.69,
+     "50": 1546.65,
+     "60": 1571.15,
+     "70": 1611.99,
+     "80": 1693.67
+    },
+    "h4": {
+     "20": 1107.01,
+     "30": 1324.86,
+     "40": 1433.79,
+     "50": 1499.15,
+     "60": 1547.12,
+     "70": 1627.07,
+     "80": 1786.96
+    },
+    "d1": {
+     "20": 671.53,
+     "30": 1164.29,
+     "40": 1410.67,
+     "50": 1558.5,
+     "60": 1703.57,
+     "70": 1945.35,
+     "80": 2428.92
+    },
+    "w1": {
+     "20": 595.75,
+     "30": 1424.32,
+     "40": 1715.69,
+     "50": 2087.18,
+     "60": 2644.41,
+     "70": 3573.13,
+     "80": 5430.57
+    },
+    "mn": {
+     "20": 0,
+     "30": 0,
+     "40": 1346.54,
+     "50": 2465.21,
+     "60": 3983.73,
+     "70": 6514.6,
+     "80": 11576.34
+    }
+   },
+   "pivotLv": {
+    "h1": {
+     "high": {
+      "px": 1570.15,
+      "date": "2026-12-20"
+     },
+     "low": {
+      "px": 1534.27,
+      "date": "2026-12-20"
+     }
+    },
+    "h4": {
+     "high": {
+      "px": 1589.97,
+      "date": "2026-12-19"
+     },
+     "low": {
+      "px": 1304.55,
+      "date": "2026-12-16"
+     }
+    },
+    "d1": {
+     "high": {
+      "px": 1845.07,
+      "date": "2026-11-23"
+     },
+     "low": {
+      "px": 1243.2,
+      "date": "2026-12-05"
+     }
+    },
+    "w1": {
+     "high": {
+      "px": 2807.34,
+      "date": "2026-09-21"
+     },
+     "low": {
+      "px": 1505.68,
+      "date": "2026-06-01"
+     }
+    },
+    "mn": {
+     "high": {
+      "px": 2807.34,
+      "date": "2026-09-01"
+     },
+     "low": {
+      "px": 1505.68,
+      "date": "2026-06-01"
+     }
+    }
+   },
+   "source": "gecmis+canli",
+   "bars": {
+    "h1": 500,
+    "d1": 3413,
+    "w1": 488,
+    "mn": 113
+   },
+   "histFrom": "2017-08-17",
+   "histTo": "2026-12-20",
+   "chg": {
+    "h1": [
+     6.2,
+     2.1,
+     0.9,
+     0.5,
+     0.1
+    ],
+    "h4": [
+     -11.8,
+     -4,
+     -1.3,
+     -0.6,
+     -0.1
+    ],
+    "d24": [
+     -10.8,
+     -5.8,
+     -0.8,
+     -0.3,
+     -0.1
+    ],
+    "d7": null
+   },
+   "alarms": [
+    "divpos"
+   ],
+   "alarmLabels": [
+    {
+     "key": "divpos",
+     "side": "os",
+     "text": "Pozitif uyumsuzluk oluştu"
     }
    ],
    "alarmSide": "os",
@@ -3961,22 +3940,22 @@
    "pip": 0.01,
    "unit": "puan",
    "rsi": {
-    "h1": 62.2,
-    "h4": 44.7,
+    "h1": 67.6,
+    "h4": 45.2,
     "d1": 44.3,
     "w1": 37.3,
     "mn": 48.7
    },
    "rsiClosed": {
-    "h1": 63.4,
+    "h1": 62.5,
     "h4": 44.7,
     "d1": 44.1,
     "w1": 39,
     "mn": 48.2
    },
    "score": {
-    "os": 13.5,
-    "ob": 1.5,
+    "os": 12,
+    "ob": 2.5,
     "coverage": 100,
     "complete": true,
     "missing": [],
@@ -4052,15 +4031,15 @@
      "tfLabel": "1S",
      "type": "hidden_bearish",
      "dir": "bear",
-     "i1": 453,
-     "i2": 466,
+     "i1": 452,
+     "i2": 465,
      "t1": 1797616800000,
      "t2": 1797663600000,
      "p1": 3663.24,
      "p2": 3654.62,
      "r1": 45.2,
      "r2": 45.3,
-     "barsAgo": 33,
+     "barsAgo": 34,
      "confirmed": true,
      "confirmT": 1797681600000,
      "confirmPending": 0,
@@ -4183,17 +4162,17 @@
     "w1": "2026-12-07",
     "mn": "2026-11-01"
    },
-   "last": 3656.05,
-   "dayChange": 0.06,
+   "last": 3656.92,
+   "dayChange": 0.08,
    "levels": {
     "h1": {
-     "20": 3643.91,
-     "30": 3649.87,
-     "40": 3652.86,
-     "50": 3654.65,
-     "60": 3655.84,
-     "70": 3657.4,
-     "80": 3660.84
+     "20": 3644.78,
+     "30": 3650.32,
+     "40": 3653.09,
+     "50": 3654.75,
+     "60": 3655.86,
+     "70": 3657.41,
+     "80": 3660.73
     },
     "h4": {
      "20": 3546.76,
@@ -4295,22 +4274,22 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     -0.2,
-     0,
+     5.4,
+     0.5,
      0,
      0,
      0
     ],
     "h4": [
-     16.2,
-     1.2,
+     21.8,
+     1.7,
      0.2,
      0.1,
      0
     ],
     "d24": [
-     16.7,
-     1.2,
+     22.1,
+     1.7,
      0.2,
      0.1,
      0
@@ -4999,14 +4978,14 @@
    "pip": 0.1,
    "unit": "$",
    "rsi": {
-    "h1": 49.1,
-    "h4": 51.9,
-    "d1": 40.5,
-    "w1": 43.5,
-    "mn": 55.1
+    "h1": 46.9,
+    "h4": 50.1,
+    "d1": 40.2,
+    "w1": 43.4,
+    "mn": 55
    },
    "rsiClosed": {
-    "h1": 48.7,
+    "h1": 46.7,
     "h4": 51.6,
     "d1": 41.3,
     "w1": 45,
@@ -5090,15 +5069,15 @@
      "tfLabel": "1S",
      "type": "hidden_bullish",
      "dir": "bull",
-     "i1": 476,
-     "i2": 486,
+     "i1": 475,
+     "i2": 485,
      "t1": 1797699600000,
      "t2": 1797735600000,
      "p1": 657.8,
      "p2": 658.2,
      "r1": 46.7,
      "r2": 40.5,
-     "barsAgo": 13,
+     "barsAgo": 14,
      "confirmed": true,
      "confirmT": 1797753600000,
      "confirmPending": 0,
@@ -5179,17 +5158,17 @@
     "w1": "2026-03-23",
     "mn": "2026-11-01"
    },
-   "last": 671.5,
-   "dayChange": -1.41,
+   "last": 667.5,
+   "dayChange": -2,
    "levels": {
     "h1": {
-     "20": 549.48,
-     "30": 618.15,
-     "40": 652.48,
-     "50": 673.08,
-     "60": 694.78,
-     "70": 730.93,
-     "80": 803.24
+     "20": 557.89,
+     "30": 621.65,
+     "40": 653.53,
+     "50": 672.66,
+     "60": 694.52,
+     "70": 730.96,
+     "80": 803.83
     },
     "h4": {
      "20": 493.78,
@@ -5291,25 +5270,25 @@
    "histTo": "2026-12-20",
    "chg": {
     "h1": [
-     -4.3,
-     -2.8,
-     -0.7,
-     -0.2,
-     -0.2
+     -2.2,
+     -1.8,
+     -0.3,
+     -0.1,
+     -0.1
     ],
     "h4": [
-     0.4,
-     0.8,
-     0.1,
-     0.1,
-     0
+     -11.8,
+     -4.6,
+     -1,
+     -0.3,
+     -0.3
     ],
     "d24": [
-     4,
      1.2,
-     0.5,
-     0.1,
-     0.1
+     -0.8,
+     0.2,
+     0,
+     0
     ],
     "d7": null
    },
