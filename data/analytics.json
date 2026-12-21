@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T09:45:20.748Z",
+ "updated": "2026-12-21T11:12:54.006Z",
  "period": 14,
  "horizons": [
   1,
@@ -16,10 +16,10 @@
   "GOLD": {
    "name": "GOLD",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2007-10-29",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 18,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "SILVER": {
@@ -28,7 +28,7 @@
    "bars": 5004,
    "from": "2007-01-31",
    "to": "2026-12-18",
-   "conditionsWithEvents": 19,
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "US500Cash": {
@@ -37,7 +37,7 @@
    "bars": 5004,
    "from": "2007-01-31",
    "to": "2026-12-18",
-   "conditionsWithEvents": 20,
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "US30Cash": {
@@ -46,7 +46,7 @@
    "bars": 5004,
    "from": "2007-01-31",
    "to": "2026-12-18",
-   "conditionsWithEvents": 20,
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "GER40Cash": {
@@ -55,7 +55,7 @@
    "bars": 5004,
    "from": "2007-01-31",
    "to": "2026-12-18",
-   "conditionsWithEvents": 17,
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "OILCash": {
@@ -64,106 +64,106 @@
    "bars": 5004,
    "from": "2007-01-31",
    "to": "2026-12-18",
-   "conditionsWithEvents": 22,
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "EURUSD": {
    "name": "EURUSD",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-02-29",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 17,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "GBPUSD": {
    "name": "GBPUSD",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-04-09",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 18,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "USDJPY": {
    "name": "USDJPY",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-05-14",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 18,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "GBPJPY": {
    "name": "GBPJPY",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-06-13",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 20,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "USDCAD": {
    "name": "USDCAD",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-06-12",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 18,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "EURJPY": {
    "name": "EURJPY",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-06-13",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 19,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "AUDUSD": {
    "name": "AUDUSD",
    "ok": true,
-   "bars": 5005,
+   "bars": 5006,
    "from": "2008-06-13",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 17,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "BTCUSD": {
    "name": "BTCUSD",
    "ok": true,
-   "bars": 3413,
+   "bars": 3414,
    "from": "2017-08-17",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 17,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "ZECUSD": {
    "name": "ZECUSD",
    "ok": true,
-   "bars": 2832,
+   "bars": 2833,
    "from": "2019-03-21",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 14,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "ETHUSD": {
    "name": "ETHUSD",
    "ok": true,
-   "bars": 3413,
+   "bars": 3414,
    "from": "2017-08-17",
-   "to": "2026-12-20",
-   "conditionsWithEvents": 17,
+   "to": "2026-12-21",
+   "conditionsWithEvents": 0,
    "survivingConditions": 0
   }
  },
- "backtest": true,
+ "backtest": false,
  "testing": {
   "alpha": 0.05,
-  "tests": 262,
-  "alphaAdj": 0.000196,
-  "familywise": 1
+  "tests": 0,
+  "alphaAdj": 0.05,
+  "familywise": 0.05
  },
- "seconds": 1
+ "seconds": 0
 }
