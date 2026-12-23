@@ -21,7 +21,9 @@ const OB_HARD  = Number(process.env.OB_HARD || 70);
 const REALERT  = Number(process.env.REALERT_HOURS || 0);
 const PIV_L    = Number(process.env.PIVOT_LEFT || 5);
 const PIV_R    = Number(process.env.PIVOT_RIGHT || 5);
-const TG_T = process.env.TELEGRAM_BOT_TOKEN || "", TG_C = process.env.TELEGRAM_CHAT_ID || "";
+const TG_T = process.env.TELEGRAM_BOT_TOKEN || "";
+// Birden çok hedef: virgülle ayır. Kanal için @kullaniciadi, özel kanal için -100... kimliği.
+const TG_LIST = (process.env.TELEGRAM_CHAT_ID || "").split(",").map(x => x.trim()).filter(Boolean);
 const NOW = Date.now();
 
 const DIV_CFG = {
@@ -201,6 +203,7 @@ for (const it of list) {
     const testing = btFile?.testing ?? null;
 
     const macro = { os: macroSupport(rsiClosed, "os"), ob: macroSupport(rsiClosed, "ob") };
+    const verdict = verdictLine(activeHist, testing, btFile, macro);
 
     const lastClose = dailyBars[dailyBars.length - 1].close;
     const prevClose = dayC.length ? dayC[dayC.length - 1].close : null;
@@ -215,7 +218,7 @@ for (const it of list) {
         missing: score.missing, osClass: score.osClass.label, osKey: score.osClass.key,
         obClass: score.obClass.label, obKey: score.obClass.key
       },
-      flags, conditions, activeHist, testing, macro, badges: bdg, divergences, reversal, historical, pct,
+      flags, conditions, activeHist, testing, macro, verdict, badges: bdg, divergences, reversal, historical, pct,
       streak, enteredAt, lastSeen,
       last: roundPx(lastClose), dayChange, levels, pivotLv,
       source: dsource,
@@ -304,21 +307,64 @@ await writeJson(paths.root("data.json"), {
 await writeJson(paths.data("track.json"), { entries: ring });
 
 if (SEED) console.log("ilk tur: alarm durumu tohumlandı, bildirim gönderilmedi");
-if (groups.length && TG_T && TG_C) {
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${TG_T}/sendMessage`, {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: TG_C, text: formatTelegram(groups, CONFL),
-                             parse_mode: "HTML", disable_web_page_preview: true })
-    });
-    console.log("telegram:", r.status);
-  } catch (e) { console.error("telegram hatası:", e.message); }
+if (groups.length && TG_T && TG_LIST.length) {
+  const text = formatTelegram(groups, CONFL);
+  for (const chat of TG_LIST) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TG_T}/sendMessage`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true })
+      });
+      const body = await r.json().catch(() => ({}));
+      console.log(`telegram → ${chat}: ${r.status}${body.ok === false ? " — " + (body.description || "") : ""}`);
+    } catch (e) { console.error(`telegram hatası (${chat}):`, e.message); }
+  }
 }
 
 console.log(`\n${items.length} enstrüman · ${groups.length} yeni alarm · ${errors.length} hata · ${creditReport()} kredi · geçmişten ${usedHistory}, canlı ${usedLiveDaily}`);
 if (errors.length === items.length) process.exit(1);
 
 function fmt(v) { return v == null ? "  — " : String(v.toFixed(1)).padStart(5); }
+
+/** Tek satırlık özet: kurulumun yönü, veri desteği ve varsayılan stop/hedefte sonuç.
+ *  "Yüksek ihtimal" gibi bir ifade ancak koşul anlamlılık testini geçerse kurulur. */
+function verdictLine(activeHist, testing, btFile, macro) {
+  if (!activeHist?.length)
+    return { tone: "none", head: "Kurulum yok", text: "Bugün tarihsel test koşulu sağlanmıyor." };
+  const side = activeHist[0].side;
+  const dir = side === "os" ? "alış" : "satış";
+  const tested = activeHist.filter(a => a.sig && !a.sig.skipped);
+  const passed = tested.filter(a => a.sig.verdict === "geçti");
+  const best = tested.length ? tested.reduce((a, b) => (a.sig.p <= b.sig.p ? a : b)) : null;
+  const m = macro?.[side];
+
+  // varsayılan %2 hedef / %2 stop hücresi
+  let bar = null;
+  const ref = (passed[0] ?? best ?? activeHist[0]);
+  const grid = btFile?.conditions?.[ref.key]?.barriers?.grid;
+  if (grid) { const g = grid.find(x => x[0] === 2 && x[1] === 2); if (g) bar = { n: g[2], hit: g[3], ev: g[4], days: g[5] }; }
+
+  let tone, head, text;
+  if (passed.length) {
+    tone = "strong";
+    head = `${activeHist.length} koşul · veri destekliyor`;
+    text = `${dir.charAt(0).toUpperCase() + dir.slice(1)} yönünde kurulum var ve "${passed[0].label}" koşulu `
+      + `${passed[0].events} olayda anlamlılık testini geçiyor (p=${passed[0].sig.p}, ${testing?.tests ?? "?"} test için eşik ${passed[0].sig.alphaAdj}).`;
+  } else if (best) {
+    tone = "weak";
+    head = `${activeHist.length} koşul · veri desteklemiyor`;
+    text = `${dir.charAt(0).toUpperCase() + dir.slice(1)} yönünde kurulum var, ama geçmişte bu koşul koşulsuz duruma göre `
+      + `ayırt edilebilir bir fark üretmemiş (en iyi p=${best.sig.p}, ${testing?.tests ?? "?"} test için eşik ${best.sig.alphaAdj}).`;
+  } else {
+    tone = "untested";
+    head = `${activeHist.length} koşul · test edilemiyor`;
+    text = `${dir.charAt(0).toUpperCase() + dir.slice(1)} yönünde kurulum var, ama olay pencereleri örtüştüğü için `
+      + `anlamlı bir test yapacak kadar bağımsız gözlem yok.`;
+  }
+  if (bar) text += ` Varsayılan %2 hedef / %2 stop ile ${bar.n} olayda hedef önce gelme oranı %${bar.hit}, beklenen değer %${bar.ev}.`;
+  if (m) text += ` Makro: ${m.text}.`;
+  return { tone, head, text, dir, bar, passedCount: passed.length, testedCount: tested.length };
+}
 function pctFromGrid(grid, v) {
   if (v <= grid[0]) return 0;
   if (v >= grid[100]) return 100;

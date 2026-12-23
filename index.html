@@ -86,6 +86,14 @@
   .tf.na .vl{color:var(--ink-3);font-weight:500}
 
   .hint{font-size:11.5px;color:var(--ink-3);line-height:1.45}
+  .vd{margin-top:8px;padding:8px 10px;border-radius:9px;background:var(--surface-2);
+      border-left:3px solid var(--mid);font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+  .vd b{display:block;font-size:11px;letter-spacing:.03em;text-transform:uppercase;
+        color:var(--ink);margin-bottom:3px;font-weight:650}
+  .vd.strong{border-left-color:var(--good)}
+  .vd.weak{border-left-color:var(--ink-3)}
+  .vd.untested{border-left-color:var(--warn)}
+  .vd.none{border-left-color:var(--line)}
   .sechead{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);
     margin:18px 0 8px;font-weight:650}
   .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:26px 10px}
@@ -373,6 +381,12 @@ function rowEl(it) {
     for (const b of it.badges) bb.appendChild(el("span", "bdg " + b.tone, b.label));
     r.appendChild(bb);
   }
+  if (it.verdict && it.verdict.tone !== "none") {
+    const v = el("div", "vd " + it.verdict.tone);
+    v.appendChild(el("b", null, it.verdict.head));
+    v.appendChild(document.createTextNode(it.verdict.text));
+    r.appendChild(v);
+  }
   if (it.score && !it.score.complete && !it.stale) {
     const miss = (it.score.missing || []).map(m => TF.find(t => t[0] === m)?.[1] ?? m).join(", ");
     r.appendChild(el("div", "hint", `Eksik zaman dilimi: ${miss} — skor kalan dilimlerle hesaplandı (%${it.score.coverage} kapsam).`));
@@ -537,6 +551,12 @@ async function openDetail(id, jump) {
   st.appendChild(stat("Aşırı satım skoru", n1(it.score?.os), it.score?.osClass ?? ""));
   st.appendChild(stat("Aşırı alım skoru", n1(it.score?.ob), it.score?.obClass ?? ""));
   box.appendChild(st);
+  if (it.verdict) {
+    const v = el("div", "vd " + it.verdict.tone);
+    v.appendChild(el("b", null, it.verdict.head));
+    v.appendChild(document.createTextNode(it.verdict.text));
+    box.appendChild(v);
+  }
   if (it.score && !it.score.complete)
     box.appendChild(el("div", "note", `Eksik zaman dilimi var (kapsam %${it.score.coverage}); skor kalan dilimlerle hesaplandı ve "Ekstrem" sınıfı verilmedi.`));
   if (it.reversal?.reasons?.length) {
