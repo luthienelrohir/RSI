@@ -5,6 +5,11 @@ on:
     - cron: "17 6-22 * * 1-5"  # hafta içi UTC 06:17–22:17, saat başı (TR 09:17–01:17)
     - cron: "17 */6 * * 6,0"   # hafta sonu 6 saatte bir (kripto)
   workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Telegram bağlantısını test et (deneme mesajı gönderir)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,6 +41,7 @@ jobs:
           OS_HARD:     "30"
           CONFLUENCE:  "5"
           REALERT_HOURS: "0"
+          TELEGRAM_TEST: ${{ (github.event_name == 'workflow_dispatch' && inputs.test_telegram) && '1' || '0' }}
           PIVOT_LEFT:  "5"
           PIVOT_RIGHT: "5"
         run: node scripts/scan.mjs

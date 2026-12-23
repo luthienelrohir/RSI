@@ -307,6 +307,22 @@ await writeJson(paths.root("data.json"), {
 await writeJson(paths.data("track.json"), { entries: ring });
 
 if (SEED) console.log("ilk tur: alarm durumu tohumlandı, bildirim gönderilmedi");
+if (process.env.TELEGRAM_TEST === "1") {
+  if (!TG_T) console.error("TELEGRAM_BOT_TOKEN tanımlı değil");
+  else if (!TG_LIST.length) console.error("TELEGRAM_CHAT_ID tanımlı değil");
+  else for (const chat of TG_LIST) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TG_T}/sendMessage`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: chat, parse_mode: "HTML",
+          text: `<b>RSI Radar — bağlantı testi</b>\nHedef: <code>${chat}</code>\n${new Date().toLocaleString("tr-TR")}\n\nBu mesaj geldiyse alarmlar da buraya düşecek.` })
+      });
+      const b = await r.json().catch(() => ({}));
+      console.log(b.ok ? `TEST BAŞARILI → ${chat}` : `TEST BAŞARISIZ → ${chat}: ${r.status} ${b.description || ""}`);
+    } catch (e) { console.error(`TEST HATASI → ${chat}: ${e.message}`); }
+  }
+}
+
 if (groups.length && TG_T && TG_LIST.length) {
   const text = formatTelegram(groups, CONFL);
   for (const chat of TG_LIST) {
