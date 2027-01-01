@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T11:35:17.833Z",
+ "updated": "2027-01-01T11:51:27.354Z",
  "period": 14,
  "horizons": [
   1,
@@ -16,144 +16,144 @@
   "GOLD": {
    "name": "GOLD",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2007-10-29",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "SILVER": {
    "name": "SILVER",
    "ok": true,
-   "bars": 5011,
+   "bars": 5012,
    "from": "2007-01-31",
-   "to": "2026-12-30",
+   "to": "2026-12-31",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "US500Cash": {
    "name": "US500Cash",
    "ok": true,
-   "bars": 5011,
+   "bars": 5012,
    "from": "2007-01-31",
-   "to": "2026-12-30",
+   "to": "2026-12-31",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "US30Cash": {
    "name": "US30Cash",
    "ok": true,
-   "bars": 5011,
+   "bars": 5012,
    "from": "2007-01-31",
-   "to": "2026-12-30",
+   "to": "2026-12-31",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "GER40Cash": {
    "name": "GER40Cash",
    "ok": true,
-   "bars": 5011,
+   "bars": 5012,
    "from": "2007-01-31",
-   "to": "2026-12-30",
+   "to": "2026-12-31",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "OILCash": {
    "name": "OILCash",
    "ok": true,
-   "bars": 5011,
+   "bars": 5012,
    "from": "2007-01-31",
-   "to": "2026-12-30",
+   "to": "2026-12-31",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "EURUSD": {
    "name": "EURUSD",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-02-29",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "GBPUSD": {
    "name": "GBPUSD",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-04-09",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "USDJPY": {
    "name": "USDJPY",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-05-14",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "GBPJPY": {
    "name": "GBPJPY",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-06-13",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "USDCAD": {
    "name": "USDCAD",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-06-12",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "EURJPY": {
    "name": "EURJPY",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-06-13",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "AUDUSD": {
    "name": "AUDUSD",
    "ok": true,
-   "bars": 5016,
+   "bars": 5017,
    "from": "2008-06-13",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "BTCUSD": {
    "name": "BTCUSD",
    "ok": true,
-   "bars": 3424,
+   "bars": 3425,
    "from": "2017-08-17",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "ZECUSD": {
    "name": "ZECUSD",
    "ok": true,
-   "bars": 2843,
+   "bars": 2844,
    "from": "2019-03-21",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   },
   "ETHUSD": {
    "name": "ETHUSD",
    "ok": true,
-   "bars": 3424,
+   "bars": 3425,
    "from": "2017-08-17",
-   "to": "2026-12-31",
+   "to": "2027-01-01",
    "conditionsWithEvents": 0,
    "survivingConditions": 0
   }
